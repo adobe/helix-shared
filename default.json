@@ -55,6 +55,10 @@
       "allowedVersions": "<14"
     },
     {
+      "matchPackageNames": ["semantic-release"],
+      "allowedVersions": "<26"
+    },
+    {
       "groupName": "adobe fixes",
       "matchUpdateTypes": ["patch", "pin", "digest", "minor"],
       "automerge": true,
