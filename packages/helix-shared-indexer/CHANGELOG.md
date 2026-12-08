@@ -1,3 +1,10 @@
+# [@adobe/helix-shared-indexer-v2.2.13](https://github.com/adobe/helix-shared/compare/@adobe/helix-shared-indexer-v2.2.12...@adobe/helix-shared-indexer-v2.2.13) (2026-12-08)
+
+
+### Bug Fixes
+
+* **deps:** update external fixes ([#1340](https://github.com/adobe/helix-shared/issues/1340)) ([a9a17cf](https://github.com/adobe/helix-shared/commit/a9a17cfbf602f770d50437bd065df53b87bc672a))
+
 # [@adobe/helix-shared-indexer-v2.2.12](https://github.com/adobe/helix-shared/compare/@adobe/helix-shared-indexer-v2.2.11...@adobe/helix-shared-indexer-v2.2.12) (2026-11-17)
 
 
