@@ -1,3 +1,10 @@
+# [@adobe/helix-shared-config-v11.4.1](https://github.com/adobe/helix-shared/compare/@adobe/helix-shared-config-v11.4.0...@adobe/helix-shared-config-v11.4.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* **deps:** update external fixes ([#1340](https://github.com/adobe/helix-shared/issues/1340)) ([a9a17cf](https://github.com/adobe/helix-shared/commit/a9a17cfbf602f770d50437bd065df53b87bc672a))
+
 # [@adobe/helix-shared-config-v11.4.0](https://github.com/adobe/helix-shared/compare/@adobe/helix-shared-config-v11.3.1...@adobe/helix-shared-config-v11.4.0) (2026-11-26)
 
 
