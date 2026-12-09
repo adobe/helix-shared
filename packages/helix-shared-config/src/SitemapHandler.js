@@ -9,47 +9,8 @@
  * OF ANY KIND, either express or implied. See the License for the specific language
  * governing permissions and limitations under the License.
  */
-import { context as h2, h1 } from '@adobe/fetch';
 import { NamedMapHandler } from './NamedMapHandler.js';
 
-const wrap = (sitemap) => {
-  const context = process.env.HELIX_FETCH_FORCE_HTTP1
-    ? h1()
-    : h2();
-  const { fetch } = context;
-
-  if (typeof sitemap === 'object') {
-    return {
-      ...sitemap,
-      reset: () => {
-        context.reset();
-      },
-      getXML: async function getXML() {
-        const res = await fetch(new URL(this.destination, this.origin).href);
-        if (!res.ok) {
-          throw new Error(`Failed to fetch ${this.destination}`);
-        }
-        const xml = await res.text();
-        return xml;
-      },
-      getContents: async function getContents() {
-        const xml = await this.getXML();
-        return (xml.match(/<url>(.*?)<\/url>/gs) || []).reduce((acc, url) => {
-          const urlObj = new URL(url.match(/<loc>(.*?)<\/loc>/)[1], this.origin);
-          const lastmod = new Date(url.match(/<lastmod>(.*?)<\/lastmod>/)[1]);
-          acc.push({
-            url: urlObj,
-            lastmod,
-          });
-          return acc;
-        }, []);
-      },
-
-    };
-  }
-  return sitemap;
-};
-
 export const SitemapHandler = (keyname = 'name') => ({
-  get: (target, prop) => wrap(NamedMapHandler(keyname).get(target, prop)),
+  get: (target, prop) => NamedMapHandler(keyname).get(target, prop),
 });
