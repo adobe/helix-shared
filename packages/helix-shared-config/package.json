@@ -36,8 +36,6 @@
     "./modifiers": "./src/ModifiersConfig.js"
   },
   "dependencies": {
-    "@adobe/fetch": "^4.0.1",
-    "@adobe/helix-shared-git": "^3.0.0",
     "@adobe/helix-shared-prune": "^1.0.5",
     "@adobe/helix-shared-string": "^2.2.0",
     "@adobe/helix-shared-utils": "^2.1.0",

@@ -19,8 +19,6 @@ import sitemapConfigSchema from './schemas/sitemapconfig.schema.cjs';
 
 export { IndexConfig } from './IndexConfig.js';
 export { MountConfig } from './MountConfig.js';
-export { optionalConfig, requiredConfig } from './config-wrapper.js';
-
 export { ValidationError } from './ValidationError.js';
 export { IgnoreConfig } from './IgnoreConfig.js';
 export { SitemapConfig } from './SitemapConfig.js';
