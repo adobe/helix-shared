@@ -1,3 +1,14 @@
+# [@adobe/helix-shared-config-v12.0.0](https://github.com/adobe/helix-shared/compare/@adobe/helix-shared-config-v11.4.1...@adobe/helix-shared-config-v12.0.0) (2026-12-09)
+
+
+* fix!: remove support for fetching config. ([#1341](https://github.com/adobe/helix-shared/issues/1341)) ([aafec52](https://github.com/adobe/helix-shared/commit/aafec52b9c63793e52d37beee6d9572978099846))
+
+
+### BREAKING CHANGES
+
+* - removed auto-fetch from config
+- removed universal wrappers
+
 # [@adobe/helix-shared-config-v11.4.1](https://github.com/adobe/helix-shared/compare/@adobe/helix-shared-config-v11.4.0...@adobe/helix-shared-config-v11.4.1) (2026-12-08)
 
 
