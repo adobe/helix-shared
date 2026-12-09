@@ -12,9 +12,6 @@
 import fs from 'fs/promises';
 import path from 'path';
 import YAML from 'yaml';
-import { GitUrl } from '@adobe/helix-shared-git';
-import { options as cacheOptions } from './fetchconfig/cache.js';
-import { fetchConfigCached } from './fetchconfig/fetch.js';
 
 async function isFile(filePath) {
   try {
@@ -49,70 +46,6 @@ export class BaseConfig {
 
   withTransactionID(id) {
     this._transactionID = id;
-    return this;
-  }
-
-  /**
-   * Reset the cache with a new cache size
-   * @param {object} options cache options
-   * @param {number} options.max
-   */
-  withCache(options) {
-    // be backward compatible
-    if (!options.max && options.maxSize) {
-      const opts = {
-        ...options,
-        max: options.maxSize,
-      };
-      delete opts.maxSize;
-      cacheOptions(opts);
-    } else {
-      cacheOptions(options);
-    }
-    return this;
-  }
-
-  /**
-   * Empty method to allow subclasses to intercept setting the
-   * GitHub token, if authentication option are provided in the
-   * repo options.
-   */
-  withGithubToken() {
-    return this;
-  }
-
-  /**
-   * Set the base repository to fetch a config from
-   * @param {string} owner username or org
-   * @param {string} repo repository
-   * @param {string} ref ref name
-   * @param {object} options options
-   * @param {object} options.headers headers to be used for HTTP request
-   * @param {string} options.headers.authorization authorization token to include
-   */
-  withRepo(owner, repo, ref, options = {}) {
-    return this.withRepoURL(new GitUrl({
-      owner,
-      repo,
-      ref,
-    }), options);
-  }
-
-  /**
-   * Set the base repository to fetch the config from.
-   * @param {GitUrl} url The git url of the repository
-   * @param {object} options options
-   * @param {object} options.headers headers to be used for HTTP request
-   * @param {string} options.headers.authorization authorization token to include
-   */
-  withRepoURL(url, options) {
-    this._repo = {
-      url,
-      options,
-    };
-    if (options && options.headers && /^token /.test(options.headers.authorization)) {
-      this.withGithubToken(options.headers.authorization.replace(/token /, ''));
-    }
     return this;
   }
 
@@ -171,22 +104,7 @@ export class BaseConfig {
     }
 
     if (!this._source) {
-      if (this._repo) {
-        // fetch the config file from the repo
-        this._source = await fetchConfigCached({
-          ...this._repo,
-          name: this._name,
-          log: this._logger,
-          options: {
-            headers: {
-              ...(this._repo && this._repo.options && this._repo.options.headers
-                ? this._repo.options.headers
-                : {}),
-              'x-request-id': this._transactionID,
-            },
-          },
-        });
-      } else if (await this.hasFile()) {
+      if (await this.hasFile()) {
         this._source = await fs.readFile(this.configPath, 'utf8');
       }
     }
