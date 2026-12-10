@@ -25,8 +25,8 @@ const QUEUE_URL = 'https://sqs.fake.amazonaws.com/123456789012/my-queue';
  * by `createDefaultBackendFactory()` validates the response's `MD5OfMessageBody` against the
  * actual sent body — so a mocked `SendMessageBatch` reply must compute the real checksum.
  */
-function replyWithMd5(uri, rawBody) {
-  const { Entries } = JSON.parse(rawBody);
+async function replyWithMd5(request) {
+  const { Entries } = JSON.parse(await request.text());
   return {
     Successful: Entries.map(({ Id, MessageBody }) => ({
       Id,

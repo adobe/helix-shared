@@ -14,6 +14,7 @@
 
 /* eslint-env mocha */
 import assert from 'assert';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { Request, Response } from '@adobe/fetch';
 
 import wrap from '@adobe/helix-shared-wrap';
@@ -105,8 +106,8 @@ describe('Secrets Wrapper Unit Tests', () => {
   it('fetches secrets with default name', async () => {
     nock('https://secretsmanager.us-east-1.amazonaws.com/')
       .post('/')
-      .reply((uri, body) => {
-        assert.strictEqual(body, '{"SecretId":"/helix-deploy/helix3/helix-admin"}');
+      .reply(async (request) => {
+        assert.strictEqual(await request.text(), '{"SecretId":"/helix-deploy/helix3/helix-admin"}');
         return [200, {
           SecretString: JSON.stringify({
             OVERRIDE: '42',
@@ -131,8 +132,8 @@ describe('Secrets Wrapper Unit Tests', () => {
   it('fetches secrets with custom name', async () => {
     nock('https://secretsmanager.us-east-1.amazonaws.com/')
       .post('/')
-      .reply((uri, body) => {
-        assert.strictEqual(body, '{"SecretId":"/my-secrets"}');
+      .reply(async (request) => {
+        assert.strictEqual(await request.text(), '{"SecretId":"/my-secrets"}');
         return [200, {
           SecretString: JSON.stringify({ SOME_SECRET: 'pssst' }),
         }, {
@@ -151,8 +152,8 @@ describe('Secrets Wrapper Unit Tests', () => {
   it('fetches secrets with custom name function', async () => {
     nock('https://secretsmanager.us-east-1.amazonaws.com/')
       .post('/')
-      .reply((uri, body) => {
-        assert.strictEqual(body, '{"SecretId":"/dynamic-path"}');
+      .reply(async (request) => {
+        assert.strictEqual(await request.text(), '{"SecretId":"/dynamic-path"}');
         return [200, {
           SecretString: JSON.stringify({ SOME_SECRET: 'pssst' }),
         }, {
@@ -178,8 +179,8 @@ describe('Secrets Wrapper Unit Tests', () => {
   it('fetches secrets with default path if custom function returns empty', async () => {
     nock('https://secretsmanager.us-east-1.amazonaws.com/')
       .post('/')
-      .reply((uri, body) => {
-        assert.strictEqual(body, '{"SecretId":"/helix-deploy/helix3/helix-admin"}');
+      .reply(async (request) => {
+        assert.strictEqual(await request.text(), '{"SecretId":"/helix-deploy/helix3/helix-admin"}');
         return [200, {
           SecretString: JSON.stringify({ SOME_SECRET: 'pssst' }),
         }, {
@@ -205,8 +206,8 @@ describe('Secrets Wrapper Unit Tests', () => {
   it('fetches secrets with default path if custom function throws error', async () => {
     nock('https://secretsmanager.us-east-1.amazonaws.com/')
       .post('/')
-      .reply((uri, body) => {
-        assert.strictEqual(body, '{"SecretId":"/helix-deploy/helix3/helix-admin"}');
+      .reply(async (request) => {
+        assert.strictEqual(await request.text(), '{"SecretId":"/helix-deploy/helix3/helix-admin"}');
         return [200, {
           SecretString: JSON.stringify({ SOME_SECRET: 'pssst' }),
         }, {
@@ -232,8 +233,8 @@ describe('Secrets Wrapper Unit Tests', () => {
   it('caches secrets', async () => {
     nock('https://secretsmanager.us-east-1.amazonaws.com/')
       .post('/')
-      .reply((uri, body) => {
-        assert.strictEqual(body, '{"SecretId":"/helix-deploy/helix3/helix-admin"}');
+      .reply(async (request) => {
+        assert.strictEqual(await request.text(), '{"SecretId":"/helix-deploy/helix3/helix-admin"}');
         return [200, {
           SecretString: JSON.stringify({ SOME_SECRET: 'pssst' }),
         }, {
@@ -255,8 +256,8 @@ describe('Secrets Wrapper Unit Tests', () => {
     const now = Date.now();
     nock('https://secretsmanager.us-east-1.amazonaws.com/')
       .post('/')
-      .reply((uri, body) => {
-        assert.strictEqual(body, '{"SecretId":"/helix-deploy/helix3/helix-admin"}');
+      .reply(async (request) => {
+        assert.strictEqual(await request.text(), '{"SecretId":"/helix-deploy/helix3/helix-admin"}');
         return [200,
           { SecretString: JSON.stringify({ SOME_SECRET: 'pssst' }) },
           { 'content-type': 'application/json' },
@@ -272,8 +273,8 @@ describe('Secrets Wrapper Unit Tests', () => {
 
     nock('https://secretsmanager.us-east-1.amazonaws.com/')
       .post('/')
-      .reply((uri, body) => {
-        assert.strictEqual(body, '{"SecretId":"/helix-deploy/helix3/helix-admin"}');
+      .reply(async (request) => {
+        assert.strictEqual(await request.text(), '{"SecretId":"/helix-deploy/helix3/helix-admin"}');
         return [200,
           { LastChangedDate: now / 1000 }, { 'content-type': 'application/json' },
         ];
@@ -283,6 +284,8 @@ describe('Secrets Wrapper Unit Tests', () => {
       assert.deepStrictEqual(ctx.env, { SOME_SECRET: 'pssst' });
       return new Response(200);
     }).with(secrets, { checkDelay: 1 });
+    // wait for the cache check delay to elapse
+    await sleep(5);
     const resp1 = await main1(new Request('http://localhost'), DEFAULT_CONTEXT());
     assert.strictEqual(resp1.status, 200);
   });
@@ -290,8 +293,8 @@ describe('Secrets Wrapper Unit Tests', () => {
   it('should reload cache if settings changed', async () => {
     nock('https://secretsmanager.us-east-1.amazonaws.com/')
       .post('/')
-      .reply((uri, body) => {
-        assert.strictEqual(body, '{"SecretId":"/helix-deploy/helix3/helix-admin"}');
+      .reply(async (request) => {
+        assert.strictEqual(await request.text(), '{"SecretId":"/helix-deploy/helix3/helix-admin"}');
         return [200,
           { SecretString: JSON.stringify({ SOME_SECRET: 'pssst' }) },
           { 'content-type': 'application/json' },
@@ -317,6 +320,7 @@ describe('Secrets Wrapper Unit Tests', () => {
         { 'content-type': 'application/json' },
       ]);
 
+    await sleep(5);
     const resp1 = await main(new Request('http://localhost'), DEFAULT_CONTEXT());
     assert.strictEqual(resp1.status, 200);
   });
@@ -324,8 +328,8 @@ describe('Secrets Wrapper Unit Tests', () => {
   it('handles error in check cache', async () => {
     nock('https://secretsmanager.us-east-1.amazonaws.com/')
       .post('/')
-      .reply((uri, body) => {
-        assert.strictEqual(body, '{"SecretId":"/helix-deploy/helix3/helix-admin"}');
+      .reply(async (request) => {
+        assert.strictEqual(await request.text(), '{"SecretId":"/helix-deploy/helix3/helix-admin"}');
         return [200,
           { SecretString: JSON.stringify({ SOME_SECRET: 'pssst' }) },
           { 'content-type': 'application/json' },
@@ -346,6 +350,7 @@ describe('Secrets Wrapper Unit Tests', () => {
         'x-amzn-errortype': 'ThrottlingException',
       });
 
+    await sleep(5);
     const resp1 = await main(new Request('http://localhost'), DEFAULT_CONTEXT());
     assert.strictEqual(resp1.status, 200);
   });
@@ -433,8 +438,8 @@ describe('Secrets Wrapper Unit Tests', () => {
     process.env.AWS_ENDPOINT_URL = 'http://localhost:4566';
     nock('http://localhost:4566/')
       .post('/')
-      .reply((uri, body) => {
-        assert.strictEqual(body, '{"SecretId":"/helix-deploy/helix3/helix-admin"}');
+      .reply(async (request) => {
+        assert.strictEqual(await request.text(), '{"SecretId":"/helix-deploy/helix3/helix-admin"}');
         return [200, {
           SecretString: JSON.stringify({
             OVERRIDE: '42',

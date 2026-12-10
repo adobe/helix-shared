@@ -40,8 +40,8 @@ async function main(request, ctx) {
 }
 
 function imsProfileHandler() {
-  return function fn() {
-    if (this.req.headers.authorization !== 'bearer foo') {
+  return function fn(request) {
+    if (request.headers.get('authorization') !== 'bearer foo') {
       return [401];
     }
     return [200, {
