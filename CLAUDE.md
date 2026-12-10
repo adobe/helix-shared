@@ -35,7 +35,7 @@ Each package releases independently via **semantic-release** with `semantic-rele
 
 ## Packages
 
-Most packages are middleware "wrappers" composed via `@adobe/helix-shared-wrap`'s `.with()` chain on a main handler. A few (`config`, `git`, `storage`, `queue`, `string`, `utils`, `async`, `process-queue`, `prune`, `tokencache`, `indexer`) are plain libraries.
+Most packages are middleware "wrappers" composed via `@adobe/helix-shared-wrap`'s `.with()` chain on a main handler. A few (`config`, `git`, `net`, `storage`, `queue`, `string`, `utils`, `async`, `process-queue`, `prune`, `tokencache`, `indexer`) are plain libraries.
 
 - **helix-shared-async** — Tiny async primitives (`sleep(ms)`, `nextTick()`). Used to yield to the event loop or pause within async flows.
 - **helix-shared-body-data** — Wrap middleware that parses form/JSON request bodies (POST/PUT) and exposes them on `context.data` for Helix Universal serverless functions.
@@ -44,6 +44,7 @@ Most packages are middleware "wrappers" composed via `@adobe/helix-shared-wrap`'
 - **helix-shared-git** — `GitUrl` class that parses, normalizes, and re-emits Git URLs with `protocol/hostname/owner/repo/ref/path`. Used everywhere Helix needs to identify a repo+ref.
 - **helix-shared-ims** — Wrap middleware that authenticates requests against Adobe IMS (stage/prod) and exposes `context.ims.profile`. Configurable scope, `forceAuth` for required-auth endpoints.
 - **helix-shared-indexer** — HTML-to-record indexer driven by `helix-query.yaml` `indices` config. Resolves CSS selectors, applies value/values expressions (`textContent`, `attribute`, `match`, etc.) to produce queryable records.
+- **helix-shared-net** — Node-only SSRF protection: `isPublicAddress(ip)`, `checkPublicHost(url)` (all resolved addresses must be public unicast) and `fetchWithHostCheck(fetch, url, opts, { maxRedirects, allowInternalHosts, hostFilter, onRedirect })`, which follows redirects manually, re-checks every hop and throws `code: 'ERR_HOST_REJECTED'` for rejected hosts.
 - **helix-shared-process-queue** — Bounded-concurrency async task runner. Takes a list of tasks plus a worker fn; returns aggregated results, with optional access to in-progress results inside the worker.
 - **helix-shared-prune** — `pruneEmptyValues(obj)` recursively strips falsy values and empty arrays from an object in place. Returns `null` when everything is removed; used to keep configs/payloads tidy.
 - **helix-shared-queue** — Pluggable queue abstraction (`QueueService.fromContext(context)` → `.queue(name)` → `Queue` with `send`/`receive`/`delete`), mirroring `helix-shared-storage`'s `Storage`/`Bucket`/`backendFactory` pattern so a concrete provider package (e.g. `@adobe/helix-shared-queue-sqs`) can be swapped in. No cloud SDK dependency in this base package.
