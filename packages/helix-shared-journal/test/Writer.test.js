@@ -10,8 +10,6 @@
  * governing permissions and limitations under the License.
  */
 
-/* eslint-disable func-names */
-
 import assert from 'assert';
 import { promisify } from 'util';
 import xml2js from 'xml2js';
@@ -64,9 +62,9 @@ describe('Journal writer tests', () => {
         'content-encoding': 'gzip',
       })
       .put('/org/site/2023-09-14-14-14-23-3ADD0B52867FF57D.gz?x-id=PutObject')
-      .reply(function (_, body) {
-        assert.strictEqual(this.req.headers['x-amz-meta-last-event-time'], '2023-08-18-06-52-57');
-        assert.deepStrictEqual(body, updates);
+      .reply(async (request) => {
+        assert.strictEqual(request.headers.get('x-amz-meta-last-event-time'), '2023-08-18-06-52-57');
+        assert.deepStrictEqual(JSON.parse(await request.text()), updates);
         return [201];
       });
 
@@ -90,8 +88,8 @@ describe('Journal writer tests', () => {
         },
       }))
       .put('/org/site/.index?x-id=PutObject')
-      .reply((_, body) => {
-        const logFiles = body.split('\n');
+      .reply(async (request) => {
+        const logFiles = (await request.text()).split('\n');
         lastLog = logFiles[logFiles.length - 1];
         return [201];
       })
@@ -119,8 +117,8 @@ describe('Journal writer tests', () => {
         },
       }))
       .put('/org/site/.index?x-id=PutObject')
-      .reply((_, body) => {
-        const logFiles = body.split('\n');
+      .reply(async (request) => {
+        const logFiles = (await request.text()).split('\n');
         lastLog = logFiles[logFiles.length - 1];
         return [201];
       })
@@ -149,8 +147,8 @@ describe('Journal writer tests', () => {
         'content-encoding': 'gzip',
       })
       .put('/org/.all/.index?x-id=PutObject')
-      .reply((_, body) => {
-        const logFiles = body.split('\n');
+      .reply(async (request) => {
+        const logFiles = (await request.text()).split('\n');
         assert.strictEqual(logFiles.length, 2);
         lastLog = logFiles[logFiles.length - 1];
         return [201];
@@ -179,9 +177,9 @@ describe('Journal writer tests', () => {
         'content-encoding': 'gzip',
       })
       .put('/org/site/2023-09-14-14-14-23-3ADD0B52867FF57D.gz?x-id=PutObject')
-      .reply(function (_, body) {
-        assert.strictEqual(this.req.headers['x-amz-meta-last-event-time'], '2023-08-18-06-52-57');
-        assert.deepStrictEqual(body, updates);
+      .reply(async (request) => {
+        assert.strictEqual(request.headers.get('x-amz-meta-last-event-time'), '2023-08-18-06-52-57');
+        assert.deepStrictEqual(JSON.parse(await request.text()), updates);
         return [201];
       });
 

@@ -12,7 +12,6 @@
 
 /* eslint-disable no-console */
 
-/* eslint-env mocha */
 import assert from 'assert';
 import { Request, Response } from '@adobe/fetch';
 
@@ -46,13 +45,7 @@ describe('Bounce Wrapper Unit Tests', () => {
 
     const actualfunct = wrap(slowfunction).with(bounce, { responder: fastfunction, timeout: 1000 });
 
-    nock('http://localhost').post('/').reply(async function fakeruntime(uri, requestBody) {
-      const request = new Request(`http://localhost${uri}`, {
-        headers: this.req.headers,
-        body: JSON.stringify((requestBody)),
-        method: this.req.method,
-      });
-
+    nock('http://localhost').post('/').reply(async (request) => {
       const response = await actualfunct(request, {
         log,
         invocation: {
@@ -94,13 +87,7 @@ describe('Bounce Wrapper Unit Tests', () => {
 
     const actualfunct = wrap(slowfunction).with(bounce, { responder: fastfunction });
 
-    nock('http://localhost').post('/').reply(async function fakeruntime(uri, requestBody) {
-      const request = new Request(`http://localhost${uri}`, {
-        headers: this.req.headers,
-        body: JSON.stringify((requestBody)),
-        method: this.req.method,
-      });
-
+    nock('http://localhost').post('/').reply(async (request) => {
       const response = await actualfunct(request, {
         log,
       });
@@ -133,13 +120,7 @@ describe('Bounce Wrapper Unit Tests', () => {
 
     const actualfunct = wrap(slowfunction).with(bounce, { responder: fastfunction });
 
-    nock('http://localhost').post('/').reply(async function fakeruntime(uri, requestBody) {
-      const request = new Request(`http://localhost${uri}`, {
-        headers: this.req.headers,
-        body: JSON.stringify((requestBody)),
-        method: this.req.method,
-      });
-
+    nock('http://localhost').post('/').reply(async (request) => {
       const response = await actualfunct(request, {
         log,
       });
@@ -175,13 +156,7 @@ describe('Bounce Wrapper Unit Tests', () => {
 
     const actualfunct = wrap(slowfunction).with(fakebounce, { responder: fastfunction });
 
-    nock('http://localhost').post('/').reply(async function fakeruntime(uri, requestBody) {
-      const request = new Request(`http://localhost${uri}`, {
-        headers: this.req.headers,
-        body: JSON.stringify((requestBody)),
-        method: this.req.method,
-      });
-
+    nock('http://localhost').post('/').reply(async (request) => {
       const response = await actualfunct(request, {
         log,
       });
@@ -211,13 +186,7 @@ describe('Bounce Wrapper Unit Tests', () => {
 
     const actualfunct = wrap(slowfunction).with(bounce, { debounce: () => '1234' });
 
-    nock('http://localhost').post('/').reply(async function fakeruntime(uri, requestBody) {
-      const request = new Request(`http://localhost${uri}`, {
-        headers: this.req.headers,
-        body: JSON.stringify((requestBody)),
-        method: this.req.method,
-      });
-
+    nock('http://localhost').post('/').reply(async (request) => {
       const response = await actualfunct(request, {
         log,
         invocation: {

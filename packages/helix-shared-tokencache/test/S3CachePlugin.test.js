@@ -55,8 +55,8 @@ describe('S3CachePlugin Test', () => {
       }))
       .put('/myproject/auth-default/json?x-id=PutObject')
       .twice()
-      .reply((_, body) => {
-        objectData.push(body);
+      .reply(async (request) => {
+        objectData.push(await request.text());
         return [204];
       });
 
@@ -102,8 +102,8 @@ describe('S3CachePlugin Test', () => {
         },
       }))
       .put('/myproject/auth-default/json?x-id=PutObject')
-      .reply((_, body) => {
-        objectData.push(body);
+      .reply(async (request) => {
+        objectData.push(await request.text());
         return [204];
       });
 
@@ -124,8 +124,8 @@ describe('S3CachePlugin Test', () => {
       .get('/myproject/auth-default/json?x-id=GetObject')
       .reply(404)
       .put('/myproject/auth-default/json?x-id=PutObject')
-      .reply((_, body) => {
-        objectData.push(body);
+      .reply(async (request) => {
+        objectData.push(await request.text());
         return [204];
       });
 
@@ -146,8 +146,8 @@ describe('S3CachePlugin Test', () => {
       .get('/myproject/auth-default/json?x-id=GetObject')
       .reply(404)
       .put('/myproject/auth-default/json?x-id=PutObject')
-      .reply((_, body) => {
-        objectData = Buffer.from(body, 'hex');
+      .reply(async (request) => {
+        objectData = Buffer.from(await request.arrayBuffer());
         return [204];
       });
 

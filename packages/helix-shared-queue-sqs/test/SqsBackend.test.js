@@ -178,8 +178,8 @@ describe('SqsBackend', () => {
         .matchHeader('x-amz-target', 'AmazonSQS.SendMessageBatch')
         .post('/')
         .times(2)
-        .reply(200, (uri, rawBody) => {
-          const body = JSON.parse(rawBody);
+        .reply(200, async (request) => {
+          const body = JSON.parse(await request.text());
           calls.push(body.Entries.length);
           return {
             Successful: body.Entries.map(({ Id }) => ({ Id, MessageId: `mid-${Id}` })),
@@ -210,8 +210,8 @@ describe('SqsBackend', () => {
       nock('https://sqs.fake.amazonaws.com')
         .matchHeader('x-amz-target', 'AmazonSQS.SendMessageBatch')
         .post('/')
-        .reply(200, (uri, rawBody) => {
-          const body = JSON.parse(rawBody);
+        .reply(200, async (request) => {
+          const body = JSON.parse(await request.text());
           entries = body.Entries;
           return {
             Successful: body.Entries.map(({ Id }) => ({ Id, MessageId: `mid-${Id}` })),
@@ -244,8 +244,8 @@ describe('SqsBackend', () => {
         .matchHeader('x-amz-target', 'AmazonSQS.SendMessageBatch')
         .post('/')
         .times(2)
-        .reply(200, (uri, rawBody) => {
-          const body = JSON.parse(rawBody);
+        .reply(200, async (request) => {
+          const body = JSON.parse(await request.text());
           calls.push(body.Entries.length);
           return {
             Successful: body.Entries.map(({ Id }) => ({ Id, MessageId: `mid-${Id}` })),
@@ -731,8 +731,8 @@ describe('SqsBackend', () => {
         .matchHeader('x-amz-target', 'AmazonSQS.DeleteMessageBatch')
         .post('/')
         .times(2)
-        .reply(200, (uri, rawBody) => {
-          const body = JSON.parse(rawBody);
+        .reply(200, async (request) => {
+          const body = JSON.parse(await request.text());
           calls.push(body.Entries.length);
           return { Successful: body.Entries.map(({ Id }) => ({ Id })), Failed: [] };
         });

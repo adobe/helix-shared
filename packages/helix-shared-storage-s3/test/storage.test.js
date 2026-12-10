@@ -44,6 +44,21 @@ const TEST_HEADERS = [
 ];
 
 /**
+ * Returns the path and query string of a nock request (the equivalent of the old `uri` argument).
+ */
+function uriOf(request) {
+  const { pathname, search } = new URL(request.url);
+  return `${pathname}${search}`;
+}
+
+/**
+ * Picks the given headers from a nock request; absent headers are `undefined`.
+ */
+function pickHeaders(request, names) {
+  return Object.fromEntries(names.map((name) => [name, request.headers.get(name) ?? undefined]));
+}
+
+/**
  * Builds a `StorageS3` wired directly against fake, static test credentials (rather than
  * via `createDefaultBackendFactory`'s env-driven, ambient-credential-chain-only behavior).
  */
@@ -264,20 +279,20 @@ describe('Storage test', () => {
     const reqs = { s3: {}, r2: {} };
     nock('https://helix-code-bus.s3.fake.amazonaws.com')
       .put('/foo?x-id=PutObject')
-      .reply(function cb(uri) {
-        reqs.s3[uri] = {
-          body: Buffer.concat(this.req.requestBodyBuffers),
-          headers: Object.fromEntries(Object.entries(this.req.headers)
+      .reply(async (request) => {
+        reqs.s3[uriOf(request)] = {
+          body: Buffer.from(await request.arrayBuffer()),
+          headers: Object.fromEntries(Array.from(request.headers.entries())
             .filter(([key]) => TEST_HEADERS.indexOf(key) >= 0)),
         };
         return [201];
       });
     nock(`https://helix-code-bus.${CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com`)
       .put('/foo?x-id=PutObject')
-      .reply(function cb(uri) {
-        reqs.r2[uri] = {
-          body: Buffer.concat(this.req.requestBodyBuffers),
-          headers: Object.fromEntries(Object.entries(this.req.headers)
+      .reply(async (request) => {
+        reqs.r2[uriOf(request)] = {
+          body: Buffer.from(await request.arrayBuffer()),
+          headers: Object.fromEntries(Array.from(request.headers.entries())
             .filter(([key]) => TEST_HEADERS.indexOf(key) >= 0)),
         };
         return [201];
@@ -290,7 +305,7 @@ describe('Storage test', () => {
 
     const req = {
       '/foo?x-id=PutObject': {
-        body: await gzip(Buffer.from('hello, world.', 'utf-8')),
+        body: Buffer.from('hello, world.', 'utf-8'),
         headers: {
           'content-encoding': 'gzip',
           'content-type': 'text/plain',
@@ -306,20 +321,20 @@ describe('Storage test', () => {
     const reqs = { s3: {}, r2: {} };
     nock('https://helix-code-bus.s3.fake.amazonaws.com')
       .put('/foo?x-id=PutObject')
-      .reply(function cb(uri) {
-        reqs.s3[uri] = {
-          body: Buffer.concat(this.req.requestBodyBuffers),
-          headers: Object.fromEntries(Object.entries(this.req.headers)
+      .reply(async (request) => {
+        reqs.s3[uriOf(request)] = {
+          body: Buffer.from(await request.arrayBuffer()),
+          headers: Object.fromEntries(Array.from(request.headers.entries())
             .filter(([key]) => TEST_HEADERS.indexOf(key) >= 0)),
         };
         return [201];
       });
     nock(`https://helix-code-bus.${CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com`)
       .put('/foo?x-id=PutObject')
-      .reply(function cb(uri) {
-        reqs.r2[uri] = {
-          body: Buffer.concat(this.req.requestBodyBuffers),
-          headers: Object.fromEntries(Object.entries(this.req.headers)
+      .reply(async (request) => {
+        reqs.r2[uriOf(request)] = {
+          body: Buffer.from(await request.arrayBuffer()),
+          headers: Object.fromEntries(Array.from(request.headers.entries())
             .filter(([key]) => TEST_HEADERS.indexOf(key) >= 0)),
         };
         return [201];
@@ -347,20 +362,20 @@ describe('Storage test', () => {
     const reqs = { s3: {}, r2: {} };
     nock('https://helix-code-bus.s3.fake.amazonaws.com')
       .put('/foo?x-id=PutObject')
-      .reply(function cb(uri) {
-        reqs.s3[uri] = {
-          body: Buffer.concat(this.req.requestBodyBuffers),
-          headers: Object.fromEntries(Object.entries(this.req.headers)
+      .reply(async (request) => {
+        reqs.s3[uriOf(request)] = {
+          body: Buffer.from(await request.arrayBuffer()),
+          headers: Object.fromEntries(Array.from(request.headers.entries())
             .filter(([key]) => TEST_HEADERS.indexOf(key) >= 0)),
         };
         return [201];
       });
     nock(`https://helix-code-bus.${CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com`)
       .put('/foo?x-id=PutObject')
-      .reply(function cb(uri) {
-        reqs.r2[uri] = {
-          body: Buffer.concat(this.req.requestBodyBuffers),
-          headers: Object.fromEntries(Object.entries(this.req.headers)
+      .reply(async (request) => {
+        reqs.r2[uriOf(request)] = {
+          body: Buffer.from(await request.arrayBuffer()),
+          headers: Object.fromEntries(Array.from(request.headers.entries())
             .filter(([key]) => TEST_HEADERS.indexOf(key) >= 0)),
         };
         return [201];
@@ -387,20 +402,20 @@ describe('Storage test', () => {
     const reqs = { s3: {}, r2: {} };
     nock('https://helix-code-bus.s3.fake.amazonaws.com')
       .put('/foo?x-id=PutObject')
-      .reply(function cb(uri) {
-        reqs.s3[uri] = {
-          body: Buffer.concat(this.req.requestBodyBuffers),
-          headers: Object.fromEntries(Object.entries(this.req.headers)
+      .reply(async (request) => {
+        reqs.s3[uriOf(request)] = {
+          body: Buffer.from(await request.arrayBuffer()),
+          headers: Object.fromEntries(Array.from(request.headers.entries())
             .filter(([key]) => TEST_HEADERS.indexOf(key) >= 0)),
         };
         return [201];
       });
     nock(`https://helix-code-bus.${CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com`)
       .put('/foo?x-id=PutObject')
-      .reply(function cb(uri) {
-        reqs.r2[uri] = {
-          body: Buffer.concat(this.req.requestBodyBuffers),
-          headers: Object.fromEntries(Object.entries(this.req.headers)
+      .reply(async (request) => {
+        reqs.r2[uriOf(request)] = {
+          body: Buffer.from(await request.arrayBuffer()),
+          headers: Object.fromEntries(Array.from(request.headers.entries())
             .filter(([key]) => TEST_HEADERS.indexOf(key) >= 0)),
         };
         return [201];
@@ -417,7 +432,7 @@ describe('Storage test', () => {
 
     const req = {
       '/foo?x-id=PutObject': {
-        body: await gzip(Buffer.from('hello, world.', 'utf-8')),
+        body: Buffer.from('hello, world.', 'utf-8'),
         headers: {
           'content-encoding': 'gzip',
           'content-type': 'text/plain',
@@ -433,20 +448,20 @@ describe('Storage test', () => {
     const reqs = { s3: {}, r2: {} };
     nock('https://helix-code-bus.s3.fake.amazonaws.com')
       .put('/foo?x-id=PutObject')
-      .reply(function cb(uri) {
-        reqs.s3[uri] = {
-          body: Buffer.concat(this.req.requestBodyBuffers),
-          headers: Object.fromEntries(Object.entries(this.req.headers)
+      .reply(async (request) => {
+        reqs.s3[uriOf(request)] = {
+          body: Buffer.from(await request.arrayBuffer()),
+          headers: Object.fromEntries(Array.from(request.headers.entries())
             .filter(([key]) => TEST_HEADERS.indexOf(key) >= 0)),
         };
         return [201];
       });
     nock(`https://helix-code-bus.${CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com`)
       .put('/foo?x-id=PutObject')
-      .reply(function cb(uri) {
-        reqs.r2[uri] = {
-          body: Buffer.concat(this.req.requestBodyBuffers),
-          headers: Object.fromEntries(Object.entries(this.req.headers)
+      .reply(async (request) => {
+        reqs.r2[uriOf(request)] = {
+          body: Buffer.from(await request.arrayBuffer()),
+          headers: Object.fromEntries(Array.from(request.headers.entries())
             .filter(([key]) => TEST_HEADERS.indexOf(key) >= 0)),
         };
         return [201];
@@ -466,7 +481,7 @@ describe('Storage test', () => {
 
     const req = {
       '/foo?x-id=PutObject': {
-        body: await gzip(Buffer.from('hello, world.', 'utf-8')),
+        body: Buffer.from('hello, world.', 'utf-8'),
         headers: {
           'content-encoding': 'gzip',
           'content-type': 'text/plain',
@@ -482,20 +497,20 @@ describe('Storage test', () => {
     const reqs = { s3: {}, r2: {} };
     nock('https://helix-code-bus.s3.fake.amazonaws.com')
       .delete('/foo?x-id=DeleteObject')
-      .reply(function cb(uri, body) {
-        reqs.s3[uri] = {
-          body,
-          headers: Object.fromEntries(Object.entries(this.req.headers)
+      .reply(async (request) => {
+        reqs.s3[uriOf(request)] = {
+          body: await request.text(),
+          headers: Object.fromEntries(Array.from(request.headers.entries())
             .filter(([key]) => TEST_HEADERS.indexOf(key) >= 0)),
         };
         return [204];
       });
     nock(`https://helix-code-bus.${CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com`)
       .delete('/foo?x-id=DeleteObject')
-      .reply(function cb(uri, body) {
-        reqs.r2[uri] = {
-          body,
-          headers: Object.fromEntries(Object.entries(this.req.headers)
+      .reply(async (request) => {
+        reqs.r2[uriOf(request)] = {
+          body: await request.text(),
+          headers: Object.fromEntries(Array.from(request.headers.entries())
             .filter(([key]) => TEST_HEADERS.indexOf(key) >= 0)),
         };
         return [204];
@@ -516,16 +531,16 @@ describe('Storage test', () => {
   it('can update metadata', async () => {
     nock('https://helix-code-bus.s3.fake.amazonaws.com')
       .put('/owner/repo/ref?x-id=CopyObject')
-      .reply(function test() {
-        assert.strictEqual(this.req.headers['x-amz-copy-source'], 'helix-code-bus/owner/repo/ref');
-        assert.strictEqual(this.req.headers['x-amz-meta-source-location'], 'new-location');
+      .reply((request) => {
+        assert.strictEqual(request.headers.get('x-amz-copy-source'), 'helix-code-bus/owner/repo/ref');
+        assert.strictEqual(request.headers.get('x-amz-meta-source-location'), 'new-location');
         return [200, '<?xml version="1.0" encoding="UTF-8"?>\n<CopyObjectResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><LastModified>2021-05-05T08:37:23.000Z</LastModified><ETag>&quot;f278c0035a9b4398629613a33abe6451&quot;</ETag></CopyObjectResult>'];
       });
     nock(`https://helix-code-bus.${CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com`)
       .put('/owner/repo/ref?x-id=CopyObject')
-      .reply(function test() {
-        assert.strictEqual(this.req.headers['x-amz-copy-source'], 'helix-code-bus/owner/repo/ref');
-        assert.strictEqual(this.req.headers['x-amz-meta-source-location'], 'new-location');
+      .reply((request) => {
+        assert.strictEqual(request.headers.get('x-amz-copy-source'), 'helix-code-bus/owner/repo/ref');
+        assert.strictEqual(request.headers.get('x-amz-meta-source-location'), 'new-location');
         return [200, '<?xml version="1.0" encoding="UTF-8"?>\n<CopyObjectResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><LastModified>2021-05-05T08:37:23.000Z</LastModified><ETag>&quot;f278c0035a9b4398629613a33abe6451&quot;</ETag></CopyObjectResult>'];
       });
 
@@ -539,11 +554,11 @@ describe('Storage test', () => {
   it('putMeta() maps recognized system-property keys onto CopyObjectCommand system fields, not custom metadata', async () => {
     nock('https://helix-code-bus.s3.fake.amazonaws.com')
       .put('/owner/repo/ref?x-id=CopyObject')
-      .reply(function test() {
-        assert.strictEqual(this.req.headers['content-type'], 'text/html');
-        assert.strictEqual(this.req.headers['content-language'], 'en');
-        assert.strictEqual(this.req.headers['x-amz-meta-content-type'], undefined);
-        assert.strictEqual(this.req.headers['x-amz-meta-source-location'], 'new-location');
+      .reply((request) => {
+        assert.strictEqual(request.headers.get('content-type'), 'text/html');
+        assert.strictEqual(request.headers.get('content-language'), 'en');
+        assert.strictEqual(request.headers.get('x-amz-meta-content-type'), null);
+        assert.strictEqual(request.headers.get('x-amz-meta-source-location'), 'new-location');
         return [200, '<?xml version="1.0" encoding="UTF-8"?>\n<CopyObjectResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><LastModified>2021-05-05T08:37:23.000Z</LastModified><ETag>&quot;f278c0035a9b4398629613a33abe6451&quot;</ETag></CopyObjectResult>'];
       });
     nock(`https://helix-code-bus.${CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com`)
@@ -631,10 +646,10 @@ describe('Storage test', () => {
     const reqs = { s3: {}, r2: {} };
     nock('https://helix-code-bus.s3.fake.amazonaws.com')
       .post('/?delete=')
-      .reply(function cb(uri, body) {
-        reqs.s3[uri] = {
-          body,
-          headers: Object.fromEntries(Object.entries(this.req.headers)
+      .reply(async (request) => {
+        reqs.s3[uriOf(request)] = {
+          body: await request.text(),
+          headers: Object.fromEntries(Array.from(request.headers.entries())
             .filter(([key]) => TEST_HEADERS.indexOf(key) >= 0)),
         };
         return [200, '<?xml version="1.0" encoding="UTF-8"?>'
@@ -646,10 +661,10 @@ describe('Storage test', () => {
       });
     nock(`https://helix-code-bus.${CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com`)
       .post('/?delete=')
-      .reply(function cb(uri, body) {
-        reqs.r2[uri] = {
-          body,
-          headers: Object.fromEntries(Object.entries(this.req.headers)
+      .reply(async (request) => {
+        reqs.r2[uriOf(request)] = {
+          body: await request.text(),
+          headers: Object.fromEntries(Array.from(request.headers.entries())
             .filter(([key]) => TEST_HEADERS.indexOf(key) >= 0)),
         };
         return [200, '<?xml version="1.0" encoding="UTF-8"?>\n<DeleteResult><Deleted><Key>/foo</Key></Deleted><Deleted><Key>/bar</Key></Deleted></DeleteResult>'];
@@ -674,10 +689,10 @@ describe('Storage test', () => {
     const reqs = { s3: {} };
     nock('https://helix-code-bus.s3.fake.amazonaws.com')
       .post('/?delete=')
-      .reply(function cb(uri, body) {
-        reqs.s3[uri] = {
-          body,
-          headers: Object.fromEntries(Object.entries(this.req.headers)
+      .reply(async (request) => {
+        reqs.s3[uriOf(request)] = {
+          body: await request.text(),
+          headers: Object.fromEntries(Array.from(request.headers.entries())
             .filter(([key]) => TEST_HEADERS.indexOf(key) >= 0)),
         };
         return [200, '<?xml version="1.0" encoding="UTF-8"?>'
@@ -720,8 +735,8 @@ describe('Storage test', () => {
       .reply(200, listReply[1])
       .put(/.*/)
       .times(10)
-      .reply((uri) => {
-        puts.s3.push(uri);
+      .reply((request) => {
+        puts.s3.push(uriOf(request));
         // reject first uri
         if (puts.s3.length === 1) {
           return [404];
@@ -731,8 +746,8 @@ describe('Storage test', () => {
     nock(`https://helix-code-bus.${CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com`)
       .put(/.*/)
       .times(10)
-      .reply((uri) => {
-        puts.r2.push(uri);
+      .reply((request) => {
+        puts.r2.push(uriOf(request));
         // reject first uri
         if (puts.s3.length === 1) {
           return [404];
@@ -780,8 +795,8 @@ describe('Storage test', () => {
       .reply(200, listReply[1])
       .put(/.*/)
       .times(6)
-      .reply((uri) => {
-        puts.s3.push(uri);
+      .reply((request) => {
+        puts.s3.push(uriOf(request));
         // reject first uri
         if (puts.s3.length === 1) {
           return [404];
@@ -791,8 +806,8 @@ describe('Storage test', () => {
     nock(`https://helix-code-bus.${CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com`)
       .put(/.*/)
       .times(6)
-      .reply((uri) => {
-        puts.r2.push(uri);
+      .reply((request) => {
+        puts.r2.push(uriOf(request));
         // reject first uri
         if (puts.s3.length === 1) {
           return [404];
@@ -855,8 +870,8 @@ describe('Storage test', () => {
       .put(/.*/)
       .matchHeader('x-amz-copy-source-if-match', 'abc')
       .times(10)
-      .reply((uri) => {
-        puts.s3.push(uri);
+      .reply((request) => {
+        puts.s3.push(uriOf(request));
         // reject first uri
         if (puts.s3.length === 1) {
           return [404];
@@ -866,8 +881,8 @@ describe('Storage test', () => {
     nock(`https://helix-code-bus.${CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com`)
       .put(/.*/)
       .times(10)
-      .reply((uri) => {
-        puts.r2.push(uri);
+      .reply((request) => {
+        puts.r2.push(uriOf(request));
         // reject first uri
         if (puts.s3.length === 1) {
           return [404];
@@ -905,8 +920,8 @@ describe('Storage test', () => {
       .reply(200, listReply[1])
       .head(/.*/)
       .times(10)
-      .reply((uri) => {
-        heads.push(uri);
+      .reply((request) => {
+        heads.push(uriOf(request));
         // reject first uri, this skips the copy entirely
         if (heads.length === 1) {
           return [404];
@@ -922,18 +937,18 @@ describe('Storage test', () => {
       })
       .put(/.*/)
       .times(9)
-      .reply(function f(uri) {
-        puts.s3.push(uri);
-        putsHeaders.s3.push({
-          expires: this.req.headers.expires,
-          'content-type': this.req.headers['content-type'],
-          'content-encoding': this.req.headers['content-encoding'],
-          'x-amz-metadata-directive': this.req.headers['x-amz-metadata-directive'],
-          'x-amz-meta-x-dont-overwrite': this.req.headers['x-amz-meta-x-dont-overwrite'],
-          'x-amz-meta-x-rename-src': this.req.headers['x-amz-meta-x-rename-src'],
-          'x-amz-meta-x-rename-dst': this.req.headers['x-amz-meta-x-rename-dst'],
-          'x-amz-meta-x-last-modified-by': this.req.headers['x-amz-meta-x-last-modified-by'],
-        });
+      .reply((request) => {
+        puts.s3.push(uriOf(request));
+        putsHeaders.s3.push(pickHeaders(request, [
+          'expires',
+          'content-type',
+          'content-encoding',
+          'x-amz-metadata-directive',
+          'x-amz-meta-x-dont-overwrite',
+          'x-amz-meta-x-rename-src',
+          'x-amz-meta-x-rename-dst',
+          'x-amz-meta-x-last-modified-by',
+        ]));
         // reject first uri
         if (puts.s3.length === 1) {
           return [404];
@@ -943,18 +958,18 @@ describe('Storage test', () => {
     nock(`https://helix-code-bus.${CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com`)
       .put(/.*/)
       .times(9)
-      .reply(function f(uri) {
-        puts.r2.push(uri);
-        putsHeaders.r2.push({
-          expires: this.req.headers.expires,
-          'content-type': this.req.headers['content-type'],
-          'content-encoding': this.req.headers['content-encoding'],
-          'x-amz-metadata-directive': this.req.headers['x-amz-metadata-directive'],
-          'x-amz-meta-x-dont-overwrite': this.req.headers['x-amz-meta-x-dont-overwrite'],
-          'x-amz-meta-x-rename-src': this.req.headers['x-amz-meta-x-rename-src'],
-          'x-amz-meta-x-rename-dst': this.req.headers['x-amz-meta-x-rename-dst'],
-          'x-amz-meta-x-last-modified-by': this.req.headers['x-amz-meta-x-last-modified-by'],
-        });
+      .reply((request) => {
+        puts.r2.push(uriOf(request));
+        putsHeaders.r2.push(pickHeaders(request, [
+          'expires',
+          'content-type',
+          'content-encoding',
+          'x-amz-metadata-directive',
+          'x-amz-meta-x-dont-overwrite',
+          'x-amz-meta-x-rename-src',
+          'x-amz-meta-x-rename-dst',
+          'x-amz-meta-x-last-modified-by',
+        ]));
         // reject first uri
         if (puts.r2.length === 1) {
           return [404];
@@ -1029,8 +1044,8 @@ describe('Storage test', () => {
     const puts = { s3: [], r2: [] };
     nock('https://helix-code-bus.s3.fake.amazonaws.com')
       .put('/owner/repo/ref/foo/bar.md?x-id=CopyObject')
-      .reply((uri) => {
-        puts.s3.push(uri);
+      .reply((request) => {
+        puts.s3.push(uriOf(request));
         return [200, new xml2js.Builder().buildObject({
           CopyObjectResult: {
             ETag: '"f278c0035a9b4398629613a33abe6451"',
@@ -1042,8 +1057,8 @@ describe('Storage test', () => {
       });
     nock(`https://helix-code-bus.${CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com`)
       .put('/owner/repo/ref/foo/bar.md?x-id=CopyObject')
-      .reply((uri) => {
-        puts.r2.push(uri);
+      .reply((request) => {
+        puts.r2.push(uriOf(request));
         return [200, '<?xml version="1.0" encoding="UTF-8"?>\n<CopyObjectResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><LastModified>2021-05-05T08:37:23.000Z</LastModified><ETag>&quot;f278c0035a9b4398629613a33abe6451&quot;</ETag></CopyObjectResult>'];
       });
 
@@ -1080,34 +1095,34 @@ describe('Storage test', () => {
         'content-disposition': 'inline',
       })
       .put('/owner/repo/ref/foo/bar.md?x-id=CopyObject')
-      .reply(function f(uri) {
-        putsHeaders.s3 = {
-          'content-type': this.req.headers['content-type'],
-          'content-encoding': this.req.headers['content-encoding'],
-          'cache-control': this.req.headers['cache-control'],
-          'content-disposition': this.req.headers['content-disposition'],
-          'x-amz-metadata-directive': this.req.headers['x-amz-metadata-directive'],
-          'x-amz-meta-x-dont-overwrite': this.req.headers['x-amz-meta-x-dont-overwrite'],
-          'x-amz-meta-x-last-previewed': this.req.headers['x-amz-meta-x-last-previewed'],
-          'x-amz-meta-x-last-modified-by': this.req.headers['x-amz-meta-x-last-modified-by'],
-        };
-        puts.s3.push(uri);
+      .reply((request) => {
+        putsHeaders.s3 = pickHeaders(request, [
+          'content-type',
+          'content-encoding',
+          'cache-control',
+          'content-disposition',
+          'x-amz-metadata-directive',
+          'x-amz-meta-x-dont-overwrite',
+          'x-amz-meta-x-last-previewed',
+          'x-amz-meta-x-last-modified-by',
+        ]);
+        puts.s3.push(uriOf(request));
         return [200, '<?xml version="1.0" encoding="UTF-8"?>\n<CopyObjectResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><LastModified>2021-05-05T08:37:23.000Z</LastModified><ETag>&quot;f278c0035a9b4398629613a33abe6451&quot;</ETag></CopyObjectResult>'];
       });
     nock(`https://helix-code-bus.${CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com`)
       .put('/owner/repo/ref/foo/bar.md?x-id=CopyObject')
-      .reply(function f(uri) {
-        putsHeaders.r2 = {
-          'content-type': this.req.headers['content-type'],
-          'content-encoding': this.req.headers['content-encoding'],
-          'cache-control': this.req.headers['cache-control'],
-          'content-disposition': this.req.headers['content-disposition'],
-          'x-amz-metadata-directive': this.req.headers['x-amz-metadata-directive'],
-          'x-amz-meta-x-last-previewed': this.req.headers['x-amz-meta-x-last-previewed'],
-          'x-amz-meta-x-dont-overwrite': this.req.headers['x-amz-meta-x-dont-overwrite'],
-          'x-amz-meta-x-last-modified-by': this.req.headers['x-amz-meta-x-last-modified-by'],
-        };
-        puts.r2.push(uri);
+      .reply((request) => {
+        putsHeaders.r2 = pickHeaders(request, [
+          'content-type',
+          'content-encoding',
+          'cache-control',
+          'content-disposition',
+          'x-amz-metadata-directive',
+          'x-amz-meta-x-last-previewed',
+          'x-amz-meta-x-dont-overwrite',
+          'x-amz-meta-x-last-modified-by',
+        ]);
+        puts.r2.push(uriOf(request));
         return [200, '<?xml version="1.0" encoding="UTF-8"?>\n<CopyObjectResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><LastModified>2021-05-05T08:37:23.000Z</LastModified><ETag>&quot;f278c0035a9b4398629613a33abe6451&quot;</ETag></CopyObjectResult>'];
       });
 
@@ -1158,30 +1173,30 @@ describe('Storage test', () => {
       .head('/owner/repo/ref/foo.md')
       .reply(200, [], { 'content-type': 'text/plain' })
       .put('/owner/repo/ref/foo/bar.md?x-id=CopyObject')
-      .reply(function f(uri) {
-        putsHeaders.s3 = {
-          expires: this.req.headers.expires,
-          'content-type': this.req.headers['content-type'],
-          'content-encoding': this.req.headers['content-encoding'],
-          'x-amz-metadata-directive': this.req.headers['x-amz-metadata-directive'],
-          'x-amz-meta-x-dont-overwrite': this.req.headers['x-amz-meta-x-dont-overwrite'],
-          'x-amz-meta-x-last-modified-by': this.req.headers['x-amz-meta-x-last-modified-by'],
-        };
-        puts.s3.push(uri);
+      .reply((request) => {
+        putsHeaders.s3 = pickHeaders(request, [
+          'expires',
+          'content-type',
+          'content-encoding',
+          'x-amz-metadata-directive',
+          'x-amz-meta-x-dont-overwrite',
+          'x-amz-meta-x-last-modified-by',
+        ]);
+        puts.s3.push(uriOf(request));
         return [200, '<?xml version="1.0" encoding="UTF-8"?>\n<CopyObjectResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><LastModified>2021-05-05T08:37:23.000Z</LastModified><ETag>&quot;f278c0035a9b4398629613a33abe6451&quot;</ETag></CopyObjectResult>'];
       });
     nock(`https://helix-code-bus.${CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com`)
       .put('/owner/repo/ref/foo/bar.md?x-id=CopyObject')
-      .reply(function f(uri) {
-        putsHeaders.r2 = {
-          expires: this.req.headers.expires,
-          'content-type': this.req.headers['content-type'],
-          'content-encoding': this.req.headers['content-encoding'],
-          'x-amz-metadata-directive': this.req.headers['x-amz-metadata-directive'],
-          'x-amz-meta-x-dont-overwrite': this.req.headers['x-amz-meta-x-dont-overwrite'],
-          'x-amz-meta-x-last-modified-by': this.req.headers['x-amz-meta-x-last-modified-by'],
-        };
-        puts.r2.push(uri);
+      .reply((request) => {
+        putsHeaders.r2 = pickHeaders(request, [
+          'expires',
+          'content-type',
+          'content-encoding',
+          'x-amz-metadata-directive',
+          'x-amz-meta-x-dont-overwrite',
+          'x-amz-meta-x-last-modified-by',
+        ]);
+        puts.r2.push(uriOf(request));
         return [200, '<?xml version="1.0" encoding="UTF-8"?>\n<CopyObjectResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><LastModified>2021-05-05T08:37:23.000Z</LastModified><ETag>&quot;f278c0035a9b4398629613a33abe6451&quot;</ETag></CopyObjectResult>'];
       });
 
@@ -1379,8 +1394,8 @@ describe('Storage test', () => {
       .reply(200, listReply)
       .post('/?delete=')
       .twice()
-      .reply(async (uri, body) => {
-        const xml = await xml2js.parseStringPromise(body);
+      .reply(async (request) => {
+        const xml = await xml2js.parseStringPromise(await request.text());
         xml.Delete.Object.forEach((o) => {
           deletes.s3.push(o.Key[0]);
         });
@@ -1389,8 +1404,8 @@ describe('Storage test', () => {
     nock(`https://helix-code-bus.${CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com`)
       .post('/?delete=')
       .twice()
-      .reply(async (uri, body) => {
-        const xml = await xml2js.parseStringPromise(body);
+      .reply(async (request) => {
+        const xml = await xml2js.parseStringPromise(await request.text());
         xml.Delete.Object.forEach((o) => {
           deletes.r2.push(o.Key[0]);
         });
@@ -2022,10 +2037,10 @@ describe('Disabled R2 Storage test', () => {
     const reqs = { s3: {}, r2: {} };
     nock('https://helix-code-bus.s3.us-east-1.amazonaws.com')
       .put('/foo?x-id=PutObject')
-      .reply(function cb(uri) {
-        reqs.s3[uri] = {
-          body: Buffer.concat(this.req.requestBodyBuffers),
-          headers: Object.fromEntries(Object.entries(this.req.headers)
+      .reply(async (request) => {
+        reqs.s3[uriOf(request)] = {
+          body: Buffer.from(await request.arrayBuffer()),
+          headers: Object.fromEntries(Array.from(request.headers.entries())
             .filter(([key]) => TEST_HEADERS.indexOf(key) >= 0)),
         };
         return [201];
@@ -2038,7 +2053,7 @@ describe('Disabled R2 Storage test', () => {
 
     const req = {
       '/foo?x-id=PutObject': {
-        body: await gzip(Buffer.from('hello, world.', 'utf-8')),
+        body: Buffer.from('hello, world.', 'utf-8'),
         headers: {
           'content-encoding': 'gzip',
           'content-type': 'text/plain',

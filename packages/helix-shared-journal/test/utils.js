@@ -75,8 +75,8 @@ export function Nock() {
     })
     .get((uri) => uri.match('/org/site/[0-9A-F-]+'))
     .optionally()
-    .reply(async (uri) => {
-      const key = uri.split('/')[3].split('?')[0];
+    .reply(async (request) => {
+      const key = new URL(request.url).pathname.split('/')[3];
       const logFile = logFiles.find((f) => f.key === key);
       if (!logFile) {
         return [404, new xml2js.Builder().buildObject({
