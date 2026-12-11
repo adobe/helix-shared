@@ -325,3 +325,4 @@ Write operations (put, store, copy, remove, putMeta) are dispatched to every bac
 ### Batch Deletions
 
 Each backend owns its own batching limits when removing multiple objects (e.g. the default S3/R2 backend chunks into groups of 1000 to comply with AWS S3 limits).
+
