@@ -236,7 +236,7 @@ export class Bucket {
 
     const dstKey = sanitizeKey(key);
     await this._backend.put(dstKey, payload, putOpts);
-    this._log.info(`object uploaded to: ${this.bucket}/${dstKey}`);
+    this._log.debug(`object uploaded to: ${this.bucket}/${dstKey}`);
   }
 
   /**
@@ -260,7 +260,7 @@ export class Bucket {
     }
     const dstKey = sanitizeKey(path);
     const res = await this._backend.put(dstKey, payload, putOpts);
-    this._log.info(`object uploaded to: ${this.bucket}/${dstKey}`);
+    this._log.debug(`object uploaded to: ${this.bucket}/${dstKey}`);
     return res;
   }
 
@@ -280,7 +280,7 @@ export class Bucket {
   async putStream(path, stream, contentType = 'application/octet-stream', meta = {}) {
     const dstKey = sanitizeKey(path);
     const res = await this._backend.putStream(dstKey, stream, { contentType, metadata: meta });
-    this._log.info(`object uploaded to: ${this.bucket}/${dstKey}`);
+    this._log.debug(`object uploaded to: ${this.bucket}/${dstKey}`);
     return res;
   }
 
@@ -357,7 +357,7 @@ export class Bucket {
       throw e;
     }
     const result = await this._backend.copy(srcKey, dstKey, copyOptions);
-    this._log.info(`object copied from ${this.bucket}/${srcKey} to: ${this.bucket}/${dstKey}`);
+    this._log.debug(`object copied from ${this.bucket}/${srcKey} to: ${this.bucket}/${dstKey}`);
     // Preserves today's pre-refactor return shape for the default S3 backend (the bare
     // `CopyObjectResult`, not the common-fields-plus-raw envelope) by reaching into `raw`;
     // backends without an analogous nested result just get their raw response back as-is.
@@ -429,7 +429,7 @@ export class Bucket {
   async copyDeep(src, dst, filter = () => true, opts = {}) {
     const tasks = [];
     const dstRoot = sanitizeKey(dst);
-    this._log.info(`fetching list of files to copy ${this.bucket}/${sanitizePrefix(src)} => ${dstRoot}`);
+    this._log.debug(`fetching list of files to copy ${this.bucket}/${sanitizePrefix(src)} => ${dstRoot}`);
 
     const { objects, prefix } = await this.list(src);
     objects.forEach((obj) => {
@@ -448,7 +448,7 @@ export class Bucket {
     let errors = 0;
     const changes = [];
     await processQueue(tasks, async (task) => {
-      this._log.info(`copy to ${task.dst}`);
+      this._log.debug(`copy to ${task.dst}`);
       try {
         const copyOptions = await this._buildCopyOptions(task.src, opts);
         if (copyOptions === null) {
@@ -462,7 +462,7 @@ export class Bucket {
         errors += 1;
       }
     }, 64);
-    this._log.info(`copied ${changes.length} files to ${dst} (${errors} errors)`);
+    this._log.debug(`copied ${changes.length} files to ${dst} (${errors} errors)`);
     return changes;
   }
 
@@ -474,7 +474,7 @@ export class Bucket {
    */
   async rmdir(src) {
     const key = sanitizeKey(src);
-    this._log.info(`fetching list of files to delete from ${this.bucket}/${key}`);
+    this._log.debug(`fetching list of files to delete from ${this.bucket}/${key}`);
     const { objects } = await this.list(key);
     return this.remove(objects.map((item) => item.key), key);
   }
