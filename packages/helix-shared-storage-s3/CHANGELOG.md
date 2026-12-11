@@ -1,3 +1,9 @@
+# [@adobe/helix-shared-storage-s3-v2.0.2](https://github.com/adobe/helix-shared/compare/%40adobe%2Fhelix-shared-storage-s3-v2.0.1...%40adobe%2Fhelix-shared-storage-s3-v2.0.2) (2026-12-11)
+
+### Bug Fixes
+
+* **storage:** log S3 operations with debug level ([#1344](https://github.com/adobe/helix-shared/issues/1344)) ([9930b3c](https://github.com/adobe/helix-shared/commit/9930b3cbbcb2cf5b7503a75577de6e990c91c91a))
+
 # [@adobe/helix-shared-storage-s3-v2.0.1](https://github.com/adobe/helix-shared/compare/@adobe/helix-shared-storage-s3-v2.0.0...@adobe/helix-shared-storage-s3-v2.0.1) (2026-09-17)
 
 
