@@ -168,7 +168,7 @@ export class S3Backend extends AbstractStorageBackend {
     const input = { Bucket: this._bucketName, Key: key };
     try {
       const result = await this._client.send(new GetObjectCommand(input));
-      this._log.info(`object downloaded from: ${input.Bucket}/${input.Key}`);
+      this._log.debug(`object downloaded from: ${input.Bucket}/${input.Key}`);
 
       const buf = await new Response(result.Body, {}).buffer();
       if (meta) {
@@ -197,7 +197,7 @@ export class S3Backend extends AbstractStorageBackend {
     const input = { ...headOpts, Bucket: this._bucketName, Key: key };
     try {
       const raw = await this._client.send(new HeadObjectCommand(input));
-      this._log.info(`Object metadata downloaded from: ${input.Bucket}/${input.Key}`);
+      this._log.debug(`Object metadata downloaded from: ${input.Bucket}/${input.Key}`);
       const result = {
         etag: raw.ETag,
         versionId: raw.VersionId,
@@ -307,7 +307,7 @@ export class S3Backend extends AbstractStorageBackend {
     });
     try {
       const raw = await this._client.send(new CopyObjectCommand(input));
-      this._log.info(`Metadata updated for: ${input.CopySource}`);
+      this._log.debug(`Metadata updated for: ${input.CopySource}`);
       return { raw };
     } catch (e) {
       throw this._wrapError(e, e.message, { status: e.$metadata?.httpStatusCode, code: e.Code });
@@ -432,7 +432,7 @@ export class S3Backend extends AbstractStorageBackend {
           }
         }
       }, 2);
-      log.info(`deleted ${oks} files (${errors} errors)`);
+      log.debug(`deleted ${oks} files (${errors} errors)`);
       return result;
     }
 
@@ -442,7 +442,7 @@ export class S3Backend extends AbstractStorageBackend {
     };
     try {
       const result = await this._client.send(new DeleteObjectCommand(input));
-      log.info(`object deleted: ${bucket}/${input.Key}`);
+      log.debug(`object deleted: ${bucket}/${input.Key}`);
       return result;
     } catch (e) {
       const msg = `removing ${bucket}/${input.Key} from storage failed: ${e.message}`;
