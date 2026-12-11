@@ -1,6 +1,6 @@
 {
   "name": "@adobe/helix-shared-storage",
-  "version": "4.0.1",
+  "version": "4.0.2",
   "description": "Shared modules of the Helix Project - storage",
   "main": "src/index.js",
   "type": "module",
