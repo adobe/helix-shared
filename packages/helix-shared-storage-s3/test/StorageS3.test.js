@@ -36,4 +36,37 @@ describe('StorageS3', () => {
     const stor = StorageS3.fromContext(context, { bucketNames: JSON.stringify({ code: 'my-code-bus' }) });
     assert.strictEqual(stor.codeBus().bucket, 'my-code-bus');
   });
+
+  it('fromContext() forwards backend opts, overriding env values', async () => {
+    const context = {
+      env: { HELIX_STORAGE_DISABLE_R2: 'true', HELIX_STORAGE_MAX_ATTEMPTS: '3' },
+      log: console,
+      attributes: {},
+    };
+    const stor = StorageS3.fromContext(context, {
+      keepAlive: true,
+      connectionTimeout: 1234,
+      maxAttempts: 7,
+    });
+    const { client } = stor.codeBus();
+    assert.strictEqual(await client.config.maxAttempts(), 7);
+    const handlerConfig = await client.config.requestHandler.configProvider;
+    assert.strictEqual(handlerConfig.connectionTimeout, 1234);
+    assert.strictEqual(handlerConfig.socketTimeout, 15000);
+    assert.strictEqual(handlerConfig.httpsAgent.keepAlive, true);
+    stor.close();
+  });
+
+  it('fromContext() ignores backend opts that are undefined', async () => {
+    const context = {
+      env: { HELIX_STORAGE_DISABLE_R2: 'true', HELIX_HTTP_S3_KEEP_ALIVE: 'true' },
+      log: console,
+      attributes: {},
+    };
+    const stor = StorageS3.fromContext(context, { keepAlive: undefined });
+    const { client } = stor.codeBus();
+    const handlerConfig = await client.config.requestHandler.configProvider;
+    assert.strictEqual(handlerConfig.httpsAgent.keepAlive, true);
+    stor.close();
+  });
 });

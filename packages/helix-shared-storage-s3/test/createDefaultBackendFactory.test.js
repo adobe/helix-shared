@@ -12,8 +12,9 @@
 
 /* eslint-env mocha */
 import assert from 'assert';
+import { S3Client } from '@aws-sdk/client-s3';
 import { MirroringBackend } from '@adobe/helix-shared-storage';
-import { createDefaultBackendFactory } from '../src/createDefaultBackendFactory.js';
+import { createDefaultBackendFactory, pickBackendFactoryOpts } from '../src/createDefaultBackendFactory.js';
 import { S3Backend } from '../src/S3Backend.js';
 
 describe('createDefaultBackendFactory()', () => {
@@ -44,5 +45,56 @@ describe('createDefaultBackendFactory()', () => {
     }, { log: console });
     const backend = factory('helix-code-bus', { disableR2: true });
     assert.ok(backend instanceof S3Backend);
+  });
+
+  it('close() destroys the S3 and R2 clients', () => {
+    const factory = createDefaultBackendFactory({
+      CLOUDFLARE_ACCOUNT_ID: 'fake',
+      CLOUDFLARE_R2_ACCESS_KEY_ID: 'fake',
+      CLOUDFLARE_R2_SECRET_ACCESS_KEY: 'fake',
+    }, { log: console });
+    const destroyed = [];
+    const { destroy } = S3Client.prototype;
+    S3Client.prototype.destroy = function fakeDestroy() {
+      destroyed.push(this);
+    };
+    try {
+      factory.close();
+    } finally {
+      S3Client.prototype.destroy = destroy;
+    }
+    assert.strictEqual(destroyed.length, 2);
+    assert.strictEqual(destroyed[0], factory('helix-code-bus').client);
+  });
+
+  it('close() destroys only the S3 client when R2 is disabled', () => {
+    const factory = createDefaultBackendFactory({ HELIX_STORAGE_DISABLE_R2: 'true' }, { log: console });
+    const { client } = factory('helix-code-bus');
+    const destroyed = [];
+    const { destroy } = S3Client.prototype;
+    S3Client.prototype.destroy = function fakeDestroy() {
+      destroyed.push(this);
+    };
+    try {
+      factory.close();
+    } finally {
+      S3Client.prototype.destroy = destroy;
+    }
+    assert.deepStrictEqual(destroyed, [client]);
+  });
+});
+
+describe('pickBackendFactoryOpts()', () => {
+  it('keeps only defined backend option keys', () => {
+    assert.deepStrictEqual(pickBackendFactoryOpts({
+      keepAlive: false,
+      maxAttempts: undefined,
+      bucketNames: '{}',
+      log: console,
+    }), { keepAlive: false });
+  });
+
+  it('defaults to an empty object', () => {
+    assert.deepStrictEqual(pickBackendFactoryOpts(), {});
   });
 });

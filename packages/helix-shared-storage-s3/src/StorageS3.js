@@ -11,7 +11,11 @@
  */
 
 import { Storage } from '@adobe/helix-shared-storage';
-import { createDefaultBackendFactory } from './createDefaultBackendFactory.js';
+import {
+  createBackendFactory as createS3BackendFactory,
+  parseBackendFactoryEnvOpts,
+  pickBackendFactoryOpts,
+} from './createDefaultBackendFactory.js';
 
 /**
  * `Storage` subclass pre-wired with the default S3(+R2) `backendFactory`, so existing
@@ -26,22 +30,38 @@ import { createDefaultBackendFactory } from './createDefaultBackendFactory.js';
  */
 export class StorageS3 extends Storage {
   /**
-   * Build the default S3/R2 backend factory for this storage context.
+   * Build the default S3/R2 backend factory for this storage context. Backend options are
+   * parsed from `context.env`; any backend option given in `opts` takes precedence, unless it
+   * is `undefined`. Keys that aren't backend options are ignored.
    *
    * @param {import('@adobe/helix-shared-storage').StorageContext} context
+   * @param {Partial<import('./createDefaultBackendFactory.js').BackendFactoryOpts>} [opts]
    * @returns {function(string, {disableR2?: boolean}=):
    *   import('@adobe/helix-shared-storage').StorageBackend}
    */
-  static createBackendFactory(context) {
-    return createDefaultBackendFactory(context.env, { log: context.log });
+  static createBackendFactory(context, opts = {}) {
+    return createS3BackendFactory(
+      { ...parseBackendFactoryEnvOpts(context.env), ...pickBackendFactoryOpts(opts) },
+      { log: context.log },
+    );
   }
 
   /**
+   * `opts` is forwarded both to the `Storage` constructor and to
+   * {@link StorageS3.createBackendFactory}, so backend options (e.g. `keepAlive`,
+   * `connectionTimeout`, `socketTimeout`, `maxAttempts`) can be set in code, overriding the
+   * values parsed from `context.env`. Backend options set to `undefined` are ignored.
+   *
    * @param {import('@adobe/helix-shared-storage').StorageContext} context
-   * @param {Partial<import('@adobe/helix-shared-storage').StorageOptions>} [opts]
+   * @param {Partial<import('@adobe/helix-shared-storage').StorageOptions
+   *   & import('./createDefaultBackendFactory.js').BackendFactoryOpts>} [opts]
    * @returns {StorageS3}
    */
   static fromContext(context, opts = {}) {
-    return super.fromContext(context, StorageS3.createBackendFactory, opts);
+    return super.fromContext(
+      context,
+      (ctx) => StorageS3.createBackendFactory(ctx, opts),
+      opts,
+    );
   }
 }
