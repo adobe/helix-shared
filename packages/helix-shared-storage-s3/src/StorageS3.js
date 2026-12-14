@@ -12,7 +12,7 @@
 
 import { Storage } from '@adobe/helix-shared-storage';
 import {
-  createBackendFactory,
+  createBackendFactory as createS3BackendFactory,
   parseBackendFactoryEnvOpts,
   pickBackendFactoryOpts,
 } from './createDefaultBackendFactory.js';
@@ -40,7 +40,7 @@ export class StorageS3 extends Storage {
    *   import('@adobe/helix-shared-storage').StorageBackend}
    */
   static createBackendFactory(context, opts = {}) {
-    return createBackendFactory(
+    return createS3BackendFactory(
       { ...parseBackendFactoryEnvOpts(context.env), ...pickBackendFactoryOpts(opts) },
       { log: context.log },
     );
