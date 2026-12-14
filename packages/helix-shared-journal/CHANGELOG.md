@@ -1,3 +1,9 @@
+# [@adobe/helix-shared-journal-v2.0.3](https://github.com/adobe/helix-shared/compare/%40adobe%2Fhelix-shared-journal-v2.0.2...%40adobe%2Fhelix-shared-journal-v2.0.3) (2026-12-14)
+
+### Bug Fixes
+
+* **journal:** updates with missing timestamps should not create new log objects ([#1345](https://github.com/adobe/helix-shared/issues/1345)) ([f15a19f](https://github.com/adobe/helix-shared/commit/f15a19fc76f085401b183a658fd7dbd3ad264a88))
+
 # [@adobe/helix-shared-journal-v2.0.2](https://github.com/adobe/helix-shared/compare/@adobe/helix-shared-journal-v2.0.1...@adobe/helix-shared-journal-v2.0.2) (2026-10-16)
 
 
