@@ -1,3 +1,9 @@
+# [@adobe/helix-shared-storage-v4.1.0](https://github.com/adobe/helix-shared/compare/%40adobe%2Fhelix-shared-storage-v4.0.2...%40adobe%2Fhelix-shared-storage-v4.1.0) (2026-12-14)
+
+### Features
+
+* **storage:** call backendFactory close() hook on Storage#close() ([#1346](https://github.com/adobe/helix-shared/issues/1346)) ([5083d16](https://github.com/adobe/helix-shared/commit/5083d16cbf7a4c43346702f49a7314e0dc695fc5))
+
 # [@adobe/helix-shared-storage-v4.0.2](https://github.com/adobe/helix-shared/compare/%40adobe%2Fhelix-shared-storage-v4.0.1...%40adobe%2Fhelix-shared-storage-v4.0.2) (2026-12-11)
 
 ### Bug Fixes
