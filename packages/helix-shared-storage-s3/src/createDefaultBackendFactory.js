@@ -34,6 +34,33 @@ import { S3Backend } from './S3Backend.js';
  * @property {number} [maxAttempts]
  */
 
+const BACKEND_FACTORY_OPTS_KEYS = [
+  'connectionTimeout',
+  'socketTimeout',
+  'keepAlive',
+  'disableExpectContinueHeader',
+  'r2AccountId',
+  'r2AccessKeyId',
+  'r2SecretAccessKey',
+  'disableR2',
+  'maxAttempts',
+];
+
+/**
+ * Picks the {@link BackendFactoryOpts} keys from `opts`, dropping any that are `undefined` so
+ * they don't override values parsed from env when merged.
+ *
+ * @param {Record<string, unknown>} [opts]
+ * @returns {Partial<BackendFactoryOpts>}
+ */
+export function pickBackendFactoryOpts(opts = {}) {
+  return Object.fromEntries(
+    BACKEND_FACTORY_OPTS_KEYS
+      .filter((key) => opts[key] !== undefined)
+      .map((key) => [key, opts[key]]),
+  );
+}
+
 /**
  * Parses the env vars consumed by `createBackendFactory()` into a plain opts object, applying
  * the same defaults and type coercions (booleans/numbers arrive as strings in `env`).
@@ -41,7 +68,7 @@ import { S3Backend } from './S3Backend.js';
  * @param {Record<string, string|undefined>} [env] environment variables (e.g. `context.env`)
  * @returns {BackendFactoryOpts}
  */
-function parseBackendFactoryEnvOpts(env = {}) {
+export function parseBackendFactoryEnvOpts(env = {}) {
   const {
     HELIX_HTTP_CONNECTION_TIMEOUT: connectionTimeout = 5000,
     HELIX_HTTP_SOCKET_TIMEOUT: socketTimeout = 15000,
@@ -74,10 +101,8 @@ function parseBackendFactoryEnvOpts(env = {}) {
  * mirror, from an already-parsed {@link BackendFactoryOpts}. Use this directly when you need to
  * override individual values; use `createDefaultBackendFactory()` to build straight from `env`.
  *
- * Note: the `S3Client`(s) built here are never explicitly disposed — `Storage#close()`
- * no longer owns backend client lifecycles (the `backendFactory` is a plain closure with no
- * disposal hook). This is a minor, accepted regression versus the pre-refactor behavior, which
- * called `S3Client#destroy()` on close.
+ * The returned factory exposes a `close()` function that destroys the `S3Client`(s) built
+ * here; `Storage#close()` invokes it.
  *
  * @param {BackendFactoryOpts} opts
  * @param {CreateDefaultBackendFactoryOptions} [factoryOpts]
@@ -129,7 +154,7 @@ export function createBackendFactory({
     });
   }
 
-  return (bucketId, { disableR2: disableR2ForBucket = false } = {}) => {
+  const factory = (bucketId, { disableR2: disableR2ForBucket = false } = {}) => {
     const s3Backend = new S3Backend({
       client: s3Client, name: 'S3', bucketName: bucketId, log,
     });
@@ -141,6 +166,11 @@ export function createBackendFactory({
     });
     return new MirroringBackend({ primary: s3Backend, secondaries: [r2Backend], log });
   };
+  factory.close = () => {
+    s3Client.destroy();
+    r2Client?.destroy();
+  };
+  return factory;
 }
 
 /**
