@@ -1,3 +1,9 @@
+# [@adobe/helix-shared-storage-s3-v2.1.1](https://github.com/adobe/helix-shared/compare/%40adobe%2Fhelix-shared-storage-s3-v2.1.0...%40adobe%2Fhelix-shared-storage-s3-v2.1.1) (2026-12-14)
+
+### Bug Fixes
+
+* trigger release ([7689ffe](https://github.com/adobe/helix-shared/commit/7689ffe8fcde18ad6f6f08052863c90906d8a040))
+
 # [@adobe/helix-shared-storage-s3-v2.1.0](https://github.com/adobe/helix-shared/compare/%40adobe%2Fhelix-shared-storage-s3-v2.0.2...%40adobe%2Fhelix-shared-storage-s3-v2.1.0) (2026-12-14)
 
 ### Features
