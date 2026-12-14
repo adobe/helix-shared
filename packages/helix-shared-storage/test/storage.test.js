@@ -143,6 +143,19 @@ describe('Storage', () => {
     assert.throws(() => storage.contentBus(), Error('storage already closed.'));
   });
 
+  it('close() invokes the backendFactory close() hook once', () => {
+    let closed = 0;
+    const factory = Object.assign(() => ({}), {
+      close: () => {
+        closed += 1;
+      },
+    });
+    const s = new Storage({ backendFactory: factory });
+    s.close();
+    s.close();
+    assert.strictEqual(closed, 1);
+  });
+
   it('can get the content-bus', () => {
     assert.strictEqual(storage.contentBus().bucket, 'helix-content-bus');
     assert.deepStrictEqual(calls[0].opts, {});
