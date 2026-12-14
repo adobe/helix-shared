@@ -177,9 +177,9 @@ export default class Writer {
    * @returns {Promise<String>} name of log file where updates have been written to
    */
   async append(updates) {
-    if (updates.length) {
+    const lastEventTime = updates.at(-1)?.timestamp;
+    if (lastEventTime !== undefined) {
       const { key, contents } = await this.#getOrCreateLogObject();
-      const lastEventTime = updates[updates.length - 1].timestamp;
       contents.push(...updates);
       await this.#storeLogFile(key, contents, {
         [META_LAST_EVENT]: DateFormat.format(new Date(lastEventTime)),
