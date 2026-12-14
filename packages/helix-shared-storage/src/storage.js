@@ -112,7 +112,8 @@ import { Bucket } from './Bucket.js';
  *  subclass overriding `fromContext`. The second argument is an opaque bag forwarded verbatim
  *  from {@link Storage#bucket} — core does not interpret it; individual backend packages
  *  define whichever options they support (e.g. `@adobe/helix-shared-storage-s3`'s
- *  `{ disableR2 }`).
+ *  `{ disableR2 }`). The factory may additionally expose a `close()` function property, which
+ *  {@link Storage#close} invokes to release any native clients the factory created.
  */
 
 /**
@@ -288,10 +289,16 @@ export class Storage {
 
   /**
    * Close this storage, rendering this instance unusable; subsequent calls to
-   * {@link Storage#bucket} throw. The configured `backendFactory` owns the lifecycle of
-   * any native clients it created.
+   * {@link Storage#bucket} throw. If the configured `backendFactory` exposes a `close()`
+   * function, it is invoked (once) to release any native clients the factory created.
    */
   close() {
+    if (this._closed) {
+      return;
+    }
     this._closed = true;
+    if (typeof this._backendFactory?.close === 'function') {
+      this._backendFactory.close();
+    }
   }
 }
