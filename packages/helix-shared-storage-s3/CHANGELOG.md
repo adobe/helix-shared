@@ -1,3 +1,9 @@
+# [@adobe/helix-shared-storage-s3-v2.1.0](https://github.com/adobe/helix-shared/compare/%40adobe%2Fhelix-shared-storage-s3-v2.0.2...%40adobe%2Fhelix-shared-storage-s3-v2.1.0) (2026-12-14)
+
+### Features
+
+* **storage-s3:** destroy S3 clients on close; forward backend opts in fromContext() ([#1347](https://github.com/adobe/helix-shared/issues/1347)) ([f22cbdf](https://github.com/adobe/helix-shared/commit/f22cbdf1edf58df9c8a2fcd261cf9289664a5e30))
+
 # [@adobe/helix-shared-storage-s3-v2.0.2](https://github.com/adobe/helix-shared/compare/%40adobe%2Fhelix-shared-storage-s3-v2.0.1...%40adobe%2Fhelix-shared-storage-s3-v2.0.2) (2026-12-11)
 
 ### Bug Fixes
