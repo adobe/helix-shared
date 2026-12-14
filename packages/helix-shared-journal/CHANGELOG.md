@@ -1,3 +1,9 @@
+# [@adobe/helix-shared-journal-v2.0.4](https://github.com/adobe/helix-shared/compare/%40adobe%2Fhelix-shared-journal-v2.0.3...%40adobe%2Fhelix-shared-journal-v2.0.4) (2026-12-14)
+
+### Bug Fixes
+
+* trigger release ([3acffd7](https://github.com/adobe/helix-shared/commit/3acffd7ae9cf4266ab2ea24efe3e26fdb893da51))
+
 # [@adobe/helix-shared-journal-v2.0.3](https://github.com/adobe/helix-shared/compare/%40adobe%2Fhelix-shared-journal-v2.0.2...%40adobe%2Fhelix-shared-journal-v2.0.3) (2026-12-14)
 
 ### Bug Fixes
