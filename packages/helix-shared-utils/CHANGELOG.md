@@ -1,3 +1,9 @@
+# [@adobe/helix-shared-utils-v3.1.0](https://github.com/adobe/helix-shared/compare/%40adobe%2Fhelix-shared-utils-v3.0.2...%40adobe%2Fhelix-shared-utils-v3.1.0) (2026-12-16)
+
+### Features
+
+* **utils:** add isSafeUrl() and url scheme allow-lists ([#1348](https://github.com/adobe/helix-shared/issues/1348)) ([a2e094a](https://github.com/adobe/helix-shared/commit/a2e094a0d4b69690e040b5f34f4db6e110934c08))
+
 # [@adobe/helix-shared-utils-v3.0.2](https://github.com/adobe/helix-shared/compare/@adobe/helix-shared-utils-v3.0.1...@adobe/helix-shared-utils-v3.0.2) (2024-04-17)
 
 
