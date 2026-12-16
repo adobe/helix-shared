@@ -98,6 +98,30 @@ const hash = await hashContentBusId('user@domain.com/repo/path');
 
 This function provides consistent hashing across Node.js and browser environments, automatically selecting the appropriate crypto implementation.
 
+### URL Safety Check
+
+Check whether a URL is safe to render as a link or image source, using the WHATWG URL parser (the same algorithm browsers use).
+
+```js
+import { isSafeUrl, IMAGE_SCHEMES, URL_META } from '@adobe/helix-shared-utils';
+
+isSafeUrl('https://www.example.com/'); // true
+isSafeUrl('/relative/path'); // true
+isSafeUrl('mailto:info@example.com'); // true
+isSafeUrl(' JaVa\tScRiPt:alert(1)'); // false
+isSafeUrl('data:image/png;base64,AAAA'); // false
+isSafeUrl('data:image/png;base64,AAAA', IMAGE_SCHEMES); // true
+
+// metadata values that are urls
+if (URL_META.has(name) && !isSafeUrl(content)) { /* ... */ }
+```
+
+Relative and scheme-relative urls are considered safe. Absolute urls are only safe if their scheme is in the given set:
+- **`LINK_SCHEMES`** (default): well-known schemes that only navigate or open a communication / store / map app (`http`, `https`, `mailto`, `tel`, ...). Schemes that can execute code or run installers (`javascript:`, `data:`, `blob:`, `file:`, `intent:`, ...) are excluded.
+- **`IMAGE_SCHEMES`**: `http`, `https`, `data` and `about`.
+
+Urls that cannot be parsed are considered unsafe.
+
 ## Cross-Platform Crypto Support
 
 The utils package includes platform-specific crypto implementations that are automatically selected based on the runtime environment:
