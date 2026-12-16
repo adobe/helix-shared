@@ -1,3 +1,9 @@
+# [@adobe/helix-shared-utils-v3.2.0](https://github.com/adobe/helix-shared/compare/%40adobe%2Fhelix-shared-utils-v3.1.0...%40adobe%2Fhelix-shared-utils-v3.2.0) (2026-12-16)
+
+### Features
+
+* **utils:** add validateSVG() to detect scripting in SVGs ([#1349](https://github.com/adobe/helix-shared/issues/1349)) ([10a6479](https://github.com/adobe/helix-shared/commit/10a64798a731b7418ea87f2dd5559505b619bc2b))
+
 # [@adobe/helix-shared-utils-v3.1.0](https://github.com/adobe/helix-shared/compare/%40adobe%2Fhelix-shared-utils-v3.0.2...%40adobe%2Fhelix-shared-utils-v3.1.0) (2026-12-16)
 
 ### Features
