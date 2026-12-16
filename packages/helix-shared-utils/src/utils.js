@@ -198,3 +198,5 @@ export function isSafeUrl(url, schemes = LINK_SCHEMES) {
     return false;
   }
 }
+
+export * from './svg.js';

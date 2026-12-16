@@ -122,6 +122,30 @@ Relative and scheme-relative urls are considered safe. Absolute urls are only sa
 
 Urls that cannot be parsed are considered unsafe.
 
+### SVG Validation
+
+Validate that an SVG is safe to be served from the same origin as a site, i.e. it cannot execute scripts when opened directly in a browser.
+
+```js
+import { validateSVG, SVGValidationError, SVG_ERROR_CODES } from '@adobe/helix-shared-utils';
+
+try {
+  await validateSVG(buffer); // string or Buffer
+} catch (e) {
+  if (e instanceof SVGValidationError && e.code === SVG_ERROR_CODES.SCRIPTING_DETECTED) {
+    log.warn(`SVG contains scripting at: ${e.path}`);
+  }
+  throw e;
+}
+```
+
+The SVG is rejected with an `SVGValidationError` if:
+- it cannot be parsed (`SVG_PARSING_FAILED`, the parser error is available as `cause`)
+- it has no `<svg>` root element (`SVG_ROOT_ITEM_MISSING`)
+- it contains scripting (`SVG_SCRIPTING_DETECTED`, the location is available as `path`): a `<script>` or `<foreignObject>` element (also with a namespace prefix), an XHTML namespace declaration, an `on*` event handler attribute, a `javascript:` url in any attribute, or any DTD declaration other than an internal entity with a plain value (e.g. `<!ATTLIST>` or entities containing markup).
+
+Size limits are not checked, they are up to the caller.
+
 ## Cross-Platform Crypto Support
 
 The utils package includes platform-specific crypto implementations that are automatically selected based on the runtime environment:
