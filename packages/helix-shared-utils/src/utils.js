@@ -147,3 +147,54 @@ export async function hashContentBusId(value) {
 
   return s.substring(0, 59);
 }
+
+/**
+ * Well-known schemes that only navigate or open a communication / store / map app.
+ * Schemes that can execute code or run installers (javascript:, data:, blob:, file:,
+ * intent:, itms-services:, ms-msdt:, search-ms:, ms-word: ...) are deliberately excluded.
+ * @type {Set<string>}
+ */
+export const LINK_SCHEMES = new Set([
+  'http', 'https', 'ftp', 'sftp',
+  'mailto', 'tel', 'sms', 'callto', 'facetime', 'facetime-audio', 'sip', 'sips', 'xmpp',
+  'skype', 'whatsapp', 'tg', 'viber', 'msteams', 'zoommtg', 'zoomus', 'slack',
+  'webcal', 'geo', 'maps', 'market', 'itms-apps', 'spotify',
+]);
+
+/**
+ * Image sources cannot execute script, so inline (data:) and about: images are allowed.
+ * @type {Set<string>}
+ */
+export const IMAGE_SCHEMES = new Set(['http', 'https', 'data', 'about']);
+
+/**
+ * Metadata keys whose values are urls and should be checked against LINK_SCHEMES.
+ * @type {Set<string>}
+ */
+export const URL_META = new Set([
+  'canonical', 'og:url', 'twitter:url',
+  'og:video', 'og:video:url', 'og:video:secure_url',
+  'og:audio', 'og:audio:url', 'og:audio:secure_url',
+  'twitter:player', 'og:see_also',
+]);
+
+// base for resolving relative urls, so that relative and scheme-relative urls (//host)
+// resolve to https and are considered safe.
+const RELATIVE_BASE = 'https://base.invalid/';
+
+/**
+ * Checks if the given url is safe, using the WHATWG URL parser (the same algorithm browsers use).
+ * Only relative urls and urls with one of the allowed schemes are considered safe.
+ * Urls that cannot be parsed are considered unsafe.
+ * @param {string} url
+ * @param {Set<string>} [schemes] allowed schemes, defaults to LINK_SCHEMES
+ * @returns {boolean}
+ */
+export function isSafeUrl(url, schemes = LINK_SCHEMES) {
+  try {
+    const { protocol } = new URL(String(url ?? ''), RELATIVE_BASE);
+    return schemes.has(protocol.slice(0, -1));
+  } catch {
+    return false;
+  }
+}
