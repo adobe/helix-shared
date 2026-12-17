@@ -352,7 +352,7 @@ export class Bucket {
     const dstKey = sanitizeKey(dst);
     const copyOptions = await this._buildCopyOptions(srcKey, opts);
     if (copyOptions === null) {
-      const e = new Error(`source does not exist: ${this.bucket}/${srcKey}`);
+      const e = new Error('source does not exist');
       e.status = 404;
       throw e;
     }
