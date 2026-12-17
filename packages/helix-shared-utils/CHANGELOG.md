@@ -1,3 +1,9 @@
+# [@adobe/helix-shared-utils-v3.2.1](https://github.com/adobe/helix-shared/compare/%40adobe%2Fhelix-shared-utils-v3.2.0...%40adobe%2Fhelix-shared-utils-v3.2.1) (2026-12-17)
+
+### Bug Fixes
+
+* **utils:** use saxes for SVG validation to support workers ([#1351](https://github.com/adobe/helix-shared/issues/1351)) ([c8dfb48](https://github.com/adobe/helix-shared/commit/c8dfb48e92290e35297d53875bdfd649fdfb2177))
+
 # [@adobe/helix-shared-utils-v3.2.0](https://github.com/adobe/helix-shared/compare/%40adobe%2Fhelix-shared-utils-v3.1.0...%40adobe%2Fhelix-shared-utils-v3.2.0) (2026-12-16)
 
 ### Features
