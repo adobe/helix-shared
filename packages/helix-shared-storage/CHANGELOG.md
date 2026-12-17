@@ -1,3 +1,9 @@
+# [@adobe/helix-shared-storage-v4.1.1](https://github.com/adobe/helix-shared/compare/%40adobe%2Fhelix-shared-storage-v4.1.0...%40adobe%2Fhelix-shared-storage-v4.1.1) (2026-12-17)
+
+### Bug Fixes
+
+* **storage:** do not expose source key in error message ([#1350](https://github.com/adobe/helix-shared/issues/1350)) ([a117744](https://github.com/adobe/helix-shared/commit/a117744ecbe9abf46f9ac0cfe0eecdff98cc31c3))
+
 # [@adobe/helix-shared-storage-v4.1.0](https://github.com/adobe/helix-shared/compare/%40adobe%2Fhelix-shared-storage-v4.0.2...%40adobe%2Fhelix-shared-storage-v4.1.0) (2026-12-14)
 
 ### Features
