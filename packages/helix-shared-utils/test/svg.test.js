@@ -79,6 +79,7 @@ describe('validateSVG Tests', () => {
 
   for (const [title, svg] of [
     ['a non svg root', '<xml xmlns="http://www.w3.org/2000/svg"><rect/></xml>'],
+    ['a script root', '<script>alert(1)</script>'],
     ['empty content', ''],
   ]) {
     it(`rejects ${title}`, async () => {
