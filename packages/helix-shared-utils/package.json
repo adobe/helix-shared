@@ -43,6 +43,6 @@
     "node": ">= 14.18"
   },
   "dependencies": {
-    "xml2js": "^0.6.2"
+    "saxes": "^6.0.0"
   }
 }

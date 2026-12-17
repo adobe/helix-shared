@@ -9,7 +9,7 @@
  * OF ANY KIND, either express or implied. See the License for the specific language
  * governing permissions and limitations under the License.
  */
-import xml2js from 'xml2js';
+import { SaxesParser } from 'saxes';
 
 /**
  * Error codes of `SVGValidationError`.
@@ -47,7 +47,7 @@ export class SVGValidationError extends Error {
  * Browsers ignore ASCII whitespace and control characters inside URL schemes, so they
  * are stripped before checking.
  *
- * @param {object} attrs the xml2js attributes object (`node.$`)
+ * @param {object} attrs the element's attributes
  * @returns {boolean} true if a scripting attribute was found
  */
 function hasScriptingAttribute(attrs) {
@@ -74,7 +74,7 @@ const XHTML_NS = 'http://www.w3.org/1999/xhtml';
 
 /**
  * Browsers process the markup declarations in the internal DTD subset of an SVG document, but
- * xml2js does not. So an entity could smuggle a `<script>` and an `<!ATTLIST>` could add a
+ * the parser does not. So an entity could smuggle a `<script>` and an `<!ATTLIST>` could add a
  * default `onload` attribute past the element checks. Only safe entity declarations are
  * allowed, any other declaration (e.g. `<!ATTLIST>`, parameter or external entities or values
  * with markup or references) is considered unsafe.
@@ -97,19 +97,14 @@ function parseDeclarations(text) {
 }
 
 /**
- * Checks whether an element's attributes declare the XHTML namespace. Entity references in
- * the namespace name are expanded with the declared entities, as xml2js leaves them as is.
+ * Checks whether an element's attributes declare the XHTML namespace.
  *
- * @param {object} attrs the xml2js attributes object (`node.$`)
- * @param {Map<string, string>} entities the declared entities
+ * @param {object} attrs the element's attributes
  * @returns {boolean} true if the XHTML namespace is declared
  */
-function declaresXhtmlNamespace(attrs, entities) {
+function declaresXhtmlNamespace(attrs) {
   return Object.entries(attrs).some(([name, value]) => /^xmlns(?::|$)/i.test(name)
-    && String(value)
-      .replace(/&([^;&]+);/g, (ref, entity) => entities.get(entity) ?? ref)
-      .trim()
-      .toLowerCase() === XHTML_NS);
+    && value.trim().toLowerCase() === XHTML_NS);
 }
 
 /**
@@ -121,39 +116,60 @@ function declaresXhtmlNamespace(attrs, entities) {
 const localName = (name) => name.slice(name.lastIndexOf(':') + 1);
 
 /**
- * Recursively walks an xml2js-parsed SVG tree (`node.$` holds an element's XML attributes)
- * and returns the location of the first `<script>` element, `<foreignObject>` element
- * (which can embed arbitrary HTML, e.g. an `<iframe srcdoc>`), XHTML namespace declaration,
- * `on*` event-handler attribute or `javascript:` URL found. Tag names are expected to be
- * lowercased (`normalizeTags`). Elements are matched by their local name, so that namespace
- * prefixes (e.g. `<s:script>`) can't be used to bypass the check.
+ * Parses the SVG and returns the location of the first `<script>` element, `<foreignObject>`
+ * element (which can embed arbitrary HTML, e.g. an `<iframe srcdoc>`), XHTML namespace
+ * declaration, `on*` event-handler attribute or `javascript:` URL found. Tag names are
+ * lowercased and elements are matched by their local name, so that namespace prefixes
+ * (e.g. `<s:script>`) can't be used to bypass the check.
  *
- * @param {object} node the xml2js node
- * @param {Map<string, string>} entities the declared entities, see `parseDeclarations()`
- * @param {string} path the location of the node
- * @param {string} tagName the tag name of the node
- * @returns {string|null} the location of the scripting node or null
+ * @param {string} text the SVG file contents
+ * @param {Map<string, string>} entities the declared entities, see `parseDeclarations()`,
+ * they are expanded by the parser
+ * @returns {{root: string|undefined, found: string|null}} the lowercased name of the root
+ * element and the location of the first scripting found or null
+ * @throws {Error} if the SVG is not well-formed XML
  */
-function findScriptingPath(node, entities, path, tagName) {
-  const { $: attrs = {} } = node;
-  const names = Object.getOwnPropertyNames(node);
-  if (localName(tagName) === 'foreignobject'
-    || names.some((name) => localName(name) === 'script')
-    || declaresXhtmlNamespace(attrs, entities)
-    || hasScriptingAttribute(attrs)) {
-    return path;
-  }
-  for (const name of names) {
-    if (Array.isArray(node[name])) {
-      for (const [index, child] of node[name].entries()) {
-        const found = findScriptingPath(child, entities, `${path}/${name}[${index}]`, name);
-        if (found) {
-          return found;
-        }
-      }
+function parse(text, entities) {
+  const parser = new SaxesParser();
+  Object.assign(parser.ENTITIES, Object.fromEntries(entities));
+  parser.on('error', (e) => {
+    // allow undeclared entity references, e.g. '&ns_extend;', they are left as is
+    if (!/undefined entity/.test(e.message)) {
+      throw e;
     }
-  }
-  return null;
+  });
+
+  // each stack entry holds the path of an open element and its child counts by tag name
+  const stack = [];
+  let root;
+  let found = null;
+  parser.on('opentag', ({ name, attributes }) => {
+    const tagName = name.toLowerCase();
+    let path = `/${tagName}`;
+    const parent = stack[stack.length - 1];
+    if (parent) {
+      const index = parent.counts.get(tagName) ?? 0;
+      parent.counts.set(tagName, index + 1);
+      path = `${parent.path}${path}[${index}]`;
+    } else {
+      root = tagName;
+    }
+    stack.push({ path, counts: new Map() });
+    if (found) {
+      return;
+    }
+    if (localName(tagName) === 'script') {
+      found = parent?.path ?? path;
+    } else if (localName(tagName) === 'foreignobject'
+      || declaresXhtmlNamespace(attributes)
+      || hasScriptingAttribute(attributes)) {
+      found = path;
+    }
+  });
+  parser.on('closetag', () => stack.pop());
+
+  parser.write(text).close();
+  return { root, found };
 }
 
 /**
@@ -178,24 +194,26 @@ export async function validateSVG(svg) {
     });
   }
 
-  let xml;
+  let root;
+  let found;
   try {
-    xml = await xml2js.parseStringPromise(text, {
-      strict: false, // allow escaped entity names, e.g. '&ns_extend;'
-      normalizeTags: true, // lowercase all tag names
-    });
+    ({ root, found } = parse(text, entities));
   } catch (cause) {
+    if (/must contain a root element/.test(cause.message)) {
+      throw new SVGValidationError('Expected XML content with an SVG root item', {
+        code: SVG_ERROR_CODES.ROOT_ITEM_MISSING,
+      });
+    }
     throw new SVGValidationError('Unable to parse SVG XML', {
       code: SVG_ERROR_CODES.PARSING_FAILED,
       cause,
     });
   }
-  if (!xml?.svg) {
+  if (root !== 'svg') {
     throw new SVGValidationError('Expected XML content with an SVG root item', {
       code: SVG_ERROR_CODES.ROOT_ITEM_MISSING,
     });
   }
-  const found = findScriptingPath(xml.svg, entities, '/svg', 'svg');
   if (found) {
     throw new SVGValidationError(`Script or event handler detected in SVG at: ${found}`, {
       code: SVG_ERROR_CODES.SCRIPTING_DETECTED,
