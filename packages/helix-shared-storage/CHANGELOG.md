@@ -1,3 +1,9 @@
+# [@adobe/helix-shared-storage-v4.2.0](https://github.com/adobe/helix-shared/compare/%40adobe%2Fhelix-shared-storage-v4.1.1...%40adobe%2Fhelix-shared-storage-v4.2.0) (2026-12-18)
+
+### Features
+
+* **storage:** add optional etag to put() for conditional writes ([#1352](https://github.com/adobe/helix-shared/issues/1352)) ([34946b4](https://github.com/adobe/helix-shared/commit/34946b4d8d132f43e3d2b2e865ee42c326674db9))
+
 # [@adobe/helix-shared-storage-v4.1.1](https://github.com/adobe/helix-shared/compare/%40adobe%2Fhelix-shared-storage-v4.1.0...%40adobe%2Fhelix-shared-storage-v4.1.1) (2026-12-17)
 
 ### Bug Fixes
