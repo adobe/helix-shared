@@ -317,6 +317,23 @@ describe('Storage test', () => {
     assert.deepEqual(reqs.r2, req);
   });
 
+  it('can put object with etag', async () => {
+    let ifMatch;
+    nock('https://helix-code-bus.s3.fake.amazonaws.com')
+      .put('/foo?x-id=PutObject')
+      .reply((request) => {
+        ifMatch = request.headers.get('if-match');
+        return [201];
+      });
+    nock(`https://helix-code-bus.${CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com`)
+      .put('/foo?x-id=PutObject')
+      .reply(201);
+
+    const bus = storage.codeBus();
+    await bus.put('/foo', 'hello', 'text/plain', {}, false, '"abc"');
+    assert.strictEqual(ifMatch, '"abc"');
+  });
+
   it('can put object uncompressed', async () => {
     const reqs = { s3: {}, r2: {} };
     nock('https://helix-code-bus.s3.fake.amazonaws.com')

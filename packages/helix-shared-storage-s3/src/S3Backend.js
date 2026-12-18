@@ -233,6 +233,9 @@ export class S3Backend extends AbstractStorageBackend {
     Object.entries(SYSTEM_META_FIELDS).forEach(([common, pascal]) => {
       input[pascal] = opts[common];
     });
+    if (opts.etag) {
+      input.IfMatch = opts.etag;
+    }
     return input;
   }
 

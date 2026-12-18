@@ -171,6 +171,13 @@ describe('Bucket', () => {
       assert.strictEqual(obj.body.toString('utf-8'), 'hello, world.');
       assert.strictEqual(obj.contentEncoding, undefined);
     });
+
+    it('passes etag in the put options when set', async () => {
+      await bucket.put('/foo', 'hello', 'text/plain', {}, false, '"abc"');
+      assert.strictEqual(backend.objects.get('foo').etag, '"abc"');
+      await bucket.put('/bar', 'hello', 'text/plain', {}, false);
+      assert.strictEqual(backend.objects.get('bar').etag, undefined);
+    });
   });
 
   describe('putStream()', () => {
