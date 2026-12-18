@@ -57,6 +57,8 @@ export const SYSTEM_META_FIELD_NAMES = [
  * @property {string} [expires]
  * @property {string} [contentLanguage]
  * @property {Object.<string, string>} [metadata]
+ * @property {string} [etag] if set, the put only succeeds if the existing object's etag matches
+ *  (S3: `IfMatch`)
  */
 
 /**
