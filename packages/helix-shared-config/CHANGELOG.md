@@ -1,3 +1,9 @@
+# [@adobe/helix-shared-config-v12.0.1](https://github.com/adobe/helix-shared/compare/%40adobe%2Fhelix-shared-config-v12.0.0...%40adobe%2Fhelix-shared-config-v12.0.1) (2026-12-22)
+
+### Bug Fixes
+
+* **deps:** update external fixes ([#1355](https://github.com/adobe/helix-shared/issues/1355)) ([2ef28e9](https://github.com/adobe/helix-shared/commit/2ef28e9eb3d71f1ad993043644b314608ca562e0))
+
 # [@adobe/helix-shared-config-v12.0.0](https://github.com/adobe/helix-shared/compare/@adobe/helix-shared-config-v11.4.1...@adobe/helix-shared-config-v12.0.0) (2026-12-09)
 
 
