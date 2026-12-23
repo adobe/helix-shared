@@ -179,11 +179,11 @@ describe('Bucket', () => {
       assert.strictEqual(backend.objects.get('bar').etag, undefined);
     });
 
-    it('passes noneMatch in the put options when set', async () => {
-      await bucket.put('/foo', 'hello', 'text/plain', {}, false, { noneMatch: '*' });
-      assert.strictEqual(backend.objects.get('foo').noneMatch, '*');
+    it('passes ifNoneMatch in the put options when set', async () => {
+      await bucket.put('/foo', 'hello', 'text/plain', {}, false, { ifNoneMatch: '*' });
+      assert.strictEqual(backend.objects.get('foo').ifNoneMatch, '*');
       await bucket.put('/bar', 'hello', 'text/plain', {}, false);
-      assert.strictEqual(backend.objects.get('bar').etag, undefined);
+      assert.strictEqual(backend.objects.get('bar').ifNoneMatch, undefined);
     });
   });
 

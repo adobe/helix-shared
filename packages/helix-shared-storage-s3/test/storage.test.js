@@ -334,12 +334,12 @@ describe('Storage test', () => {
     assert.strictEqual(ifMatch, '"abc"');
   });
 
-  it('can put object with none-match', async () => {
-    let noneMatch;
+  it('can put object with if-none-match', async () => {
+    let ifNoneMatch;
     nock('https://helix-code-bus.s3.fake.amazonaws.com')
       .put('/foo?x-id=PutObject')
       .reply((request) => {
-        noneMatch = request.headers.get('if-none-match');
+        ifNoneMatch = request.headers.get('if-none-match');
         return [201];
       });
     nock(`https://helix-code-bus.${CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com`)
@@ -347,8 +347,8 @@ describe('Storage test', () => {
       .reply(201);
 
     const bus = storage.codeBus();
-    await bus.put('/foo', 'hello', 'text/plain', {}, false, { noneMatch: '*' });
-    assert.strictEqual(noneMatch, '*');
+    await bus.put('/foo', 'hello', 'text/plain', {}, false, { ifNoneMatch: '*' });
+    assert.strictEqual(ifNoneMatch, '*');
   });
 
   it('can put object uncompressed', async () => {

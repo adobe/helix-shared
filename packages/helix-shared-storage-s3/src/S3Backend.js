@@ -236,8 +236,8 @@ export class S3Backend extends AbstractStorageBackend {
     if (opts.etag) {
       input.IfMatch = opts.etag;
     }
-    if (opts.noneMatch) {
-      input.IfNoneMatch = '*';
+    if (opts.ifNoneMatch) {
+      input.IfNoneMatch = opts.ifNoneMatch;
     }
     return input;
   }
