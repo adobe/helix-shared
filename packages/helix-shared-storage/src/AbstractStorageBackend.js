@@ -58,9 +58,8 @@ export const SYSTEM_META_FIELD_NAMES = [
  * @property {string} [contentLanguage]
  * @property {Object.<string, string>} [metadata]
  * @property {string} [etag] if set, the put only succeeds if the existing object's etag matches
- *  (S3: `IfMatch`)
- * @property {string} [ifNoneMatch] if set, typically to `'*'`, the put only succeeds if no
- *  object exists at the destination yet (S3: `IfNoneMatch`; Azure: `conditions.ifNoneMatch`)
+ *  (S3: `IfMatch`). The special value `'*'` instead means the put only succeeds if the object
+ *  doesn't exist yet (S3: `IfNoneMatch: '*'`)
  */
 
 /**

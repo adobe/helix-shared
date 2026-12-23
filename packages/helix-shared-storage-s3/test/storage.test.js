@@ -330,7 +330,7 @@ describe('Storage test', () => {
       .reply(201);
 
     const bus = storage.codeBus();
-    await bus.put('/foo', 'hello', 'text/plain', {}, false, { etag: '"abc"' });
+    await bus.put('/foo', 'hello', 'text/plain', {}, false, '"abc"');
     assert.strictEqual(ifMatch, '"abc"');
   });
 
@@ -347,7 +347,7 @@ describe('Storage test', () => {
       .reply(201);
 
     const bus = storage.codeBus();
-    await bus.put('/foo', 'hello', 'text/plain', {}, false, { ifNoneMatch: '*' });
+    await bus.put('/foo', 'hello', 'text/plain', {}, false, '*');
     assert.strictEqual(ifNoneMatch, '*');
   });
 
