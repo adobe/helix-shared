@@ -32,7 +32,7 @@
     "access": "public"
   },
   "devDependencies": {
-    "nock": "15.0.6"
+    "nock": "15.0.7"
   },
   "dependencies": {
     "@adobe/fetch": "^4.0.10",
