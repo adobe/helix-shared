@@ -249,10 +249,15 @@ export class Bucket {
    * @param {Record<string, string>} [meta] metadata to store with the object. Defaults to `{}`.
    * @param {boolean} [compress] whether to gzip the body and set `contentEncoding: 'gzip'`.
    *  Defaults to `true`.
-   * @param {string} [etag] if set, the put only succeeds if the existing object's etag matches
+   * @param {object} [opts] conditional put options
+   * @param {string} [opts.etag] if set, the put only succeeds if the existing object's etag matches
+   * @param {string} [opts.noneMatch] if set, passed to the backend as an if-none-match
+   *  condition, e.g. `*` to only succeed if the object does not exist yet
    * @returns {Promise<CommonObjectMeta>}
    */
-  async put(path, body, contentType = 'application/octet-stream', meta = {}, compress = true, etag = undefined) {
+  async put(path, body, contentType = 'application/octet-stream', meta = {}, compress = true, {
+    etag = undefined, noneMatch = undefined,
+  } = {}) {
     const putOpts = { contentType, metadata: meta };
     let payload = body;
     if (compress) {
@@ -261,6 +266,9 @@ export class Bucket {
     }
     if (etag) {
       putOpts.etag = etag;
+    }
+    if (noneMatch) {
+      putOpts.noneMatch = noneMatch;
     }
     const dstKey = sanitizeKey(path);
     const res = await this._backend.put(dstKey, payload, putOpts);

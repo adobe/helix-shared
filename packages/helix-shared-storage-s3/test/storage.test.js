@@ -330,8 +330,25 @@ describe('Storage test', () => {
       .reply(201);
 
     const bus = storage.codeBus();
-    await bus.put('/foo', 'hello', 'text/plain', {}, false, '"abc"');
+    await bus.put('/foo', 'hello', 'text/plain', {}, false, { etag: '"abc"' });
     assert.strictEqual(ifMatch, '"abc"');
+  });
+
+  it('can put object with none-match', async () => {
+    let noneMatch;
+    nock('https://helix-code-bus.s3.fake.amazonaws.com')
+      .put('/foo?x-id=PutObject')
+      .reply((request) => {
+        noneMatch = request.headers.get('if-none-match');
+        return [201];
+      });
+    nock(`https://helix-code-bus.${CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com`)
+      .put('/foo?x-id=PutObject')
+      .reply(201);
+
+    const bus = storage.codeBus();
+    await bus.put('/foo', 'hello', 'text/plain', {}, false, { noneMatch: '*' });
+    assert.strictEqual(noneMatch, '*');
   });
 
   it('can put object uncompressed', async () => {
