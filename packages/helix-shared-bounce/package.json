@@ -39,6 +39,6 @@
   },
   "devDependencies": {
     "esmock": "3.0.0",
-    "nock": "15.0.6"
+    "nock": "15.0.7"
   }
 }
