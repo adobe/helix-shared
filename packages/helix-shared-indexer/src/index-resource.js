@@ -95,6 +95,8 @@ const helpers = {
       elements = [elements];
     }
     elements.forEach((el) => {
+      // The empty-match guard can leave lastIndex set from the previous element.
+      regex.lastIndex = 0;
       let m;
       let previousIndex = -1;
 
