@@ -1,3 +1,9 @@
+# [@adobe/helix-shared-config-v12.0.2](https://github.com/adobe/helix-shared/compare/%40adobe%2Fhelix-shared-config-v12.0.1...%40adobe%2Fhelix-shared-config-v12.0.2) (2026-12-29)
+
+### Bug Fixes
+
+* **deps:** update dependency lru-cache to v11.6.0 ([#1360](https://github.com/adobe/helix-shared/issues/1360)) ([febaf7b](https://github.com/adobe/helix-shared/commit/febaf7ba3040b98f7c27436c298e57c7744d0fd9))
+
 # [@adobe/helix-shared-config-v12.0.1](https://github.com/adobe/helix-shared/compare/%40adobe%2Fhelix-shared-config-v12.0.0...%40adobe%2Fhelix-shared-config-v12.0.1) (2026-12-22)
 
 ### Bug Fixes
