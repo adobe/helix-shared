@@ -55,9 +55,9 @@
       "allowedVersions": "<14"
     },
     {
-      "description": "Updating a 26.0.2 lockfile to 26.0.3 with npm silently leaves out `@semantic-release/commit-analyzer`. `npm ci` and the tests can still pass, and then the next release job fails. Remove this rule once an npm release updates a 26.0.2 lockfile to 26.0.3 without dropping that plugin, so that `npm ls --all --package-lock-only` exits 0.",
+      "description": "Skip semantic-release 26.0.3: updating a 26.0.2 lockfile to it with npm silently leaves out `@semantic-release/commit-analyzer`. `npm ci` and the tests can still pass, and then the next release job fails. Later versions are allowed.",
       "matchPackageNames": ["semantic-release"],
-      "allowedVersions": "<26.0.3"
+      "allowedVersions": "!/^26\\.0\\.3$/"
     },
     {
       "groupName": "adobe fixes",
