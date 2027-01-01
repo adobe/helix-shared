@@ -96,6 +96,7 @@ export default class Writer {
    * another record.
    *
    * @param {string} key
+   * @returns {Promise<Array|null>}
    */
   async #fetchLogFile(key) {
     const { s3, maxObjectSize } = this;
@@ -107,7 +108,7 @@ export default class Writer {
       }));
       if (res.ContentLength < maxObjectSize) {
         const buf = await new Response(res.Body, {}).buffer();
-        return { key, contents: JSON.parse(await gunzip(buf)) };
+        return JSON.parse(await gunzip(buf));
       }
       // Finish the download before the S3 client can be destroyed.
       await finished(res.Body.resume(), { cleanup: true });
@@ -123,7 +124,7 @@ export default class Writer {
   /**
    * Retrieves the last log object or creates one if necessary.
    *
-   * @returns an object containing a key and contents
+   * @returns {Promise<{key: string, contents: Array}>}
    */
   async #getOrCreateLogObject() {
     const { prefix, s3 } = this;
@@ -134,9 +135,14 @@ export default class Writer {
     // fetch contents of last log object
     if (logFiles.length) {
       const key = `${prefix}/${logFiles[logFiles.length - 1]}`;
-      const logFile = await this.#fetchLogFile(key);
-      if (logFile) {
-        return logFile;
+      const contents = await this.#fetchLogFile(key);
+      if (contents) {
+        return {
+          fileIndex: logFiles.length - 1,
+          entryIndex: contents.length,
+          key,
+          contents,
+        };
       }
     }
 
@@ -148,7 +154,12 @@ export default class Writer {
       ContentType: 'text/plain',
       Key: `${prefix}/${INDEX_FILE}`,
     }));
-    return { key: `${prefix}/${logFiles[logFiles.length - 1]}`, contents: [] };
+    return {
+      fileIndex: logFiles.length - 1,
+      entryIndex: 0,
+      key: `${prefix}/${logFiles[logFiles.length - 1]}`,
+      contents: [],
+    };
   }
 
   /**
@@ -174,17 +185,20 @@ export default class Writer {
    * Appends entries to the journal.
    *
    * @param {Array} updates added rows
-   * @returns {Promise<String>} name of log file where updates have been written to
+   * @returns {Promise<{fileIndex: number, entryIndex: number, key: string}|null>}
+   * location of appended entries, or null if no updates were written
    */
   async append(updates) {
     const lastEventTime = updates.at(-1)?.timestamp;
     if (lastEventTime !== undefined) {
-      const { key, contents } = await this.#getOrCreateLogObject();
+      const {
+        fileIndex, entryIndex, key, contents,
+      } = await this.#getOrCreateLogObject();
       contents.push(...updates);
       await this.#storeLogFile(key, contents, {
         [META_LAST_EVENT]: DateFormat.format(new Date(lastEventTime)),
       });
-      return key;
+      return { fileIndex, entryIndex, key };
     }
     return null;
   }

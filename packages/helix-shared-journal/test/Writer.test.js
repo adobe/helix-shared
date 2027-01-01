@@ -33,6 +33,20 @@ describe('Journal writer tests', () => {
     nock.done();
   });
 
+  const existing = [{
+    timestamp: 1692341577219,
+    duration: 1569,
+    status: 200,
+    method: 'POST',
+    route: 'preview',
+    org: 'org',
+    site: 'site',
+    owner: 'owner',
+    repo: 'repo',
+    ref: 'ref',
+    path: '/sample.png',
+  }];
+
   const updates = [{
     timestamp: 1692341577220,
     duration: 1569,
@@ -48,7 +62,7 @@ describe('Journal writer tests', () => {
   }];
 
   it('Create writer and append data', async () => {
-    const contents = await gzip(JSON.stringify([]));
+    const contents = await gzip(JSON.stringify(existing));
 
     nock('https://helix-adobe-logs.s3.us-east-1.amazonaws.com')
       .get('/org/site/.index?x-id=GetObject')
@@ -64,15 +78,21 @@ describe('Journal writer tests', () => {
       .put('/org/site/2023-09-14-14-14-23-3ADD0B52867FF57D.gz?x-id=PutObject')
       .reply(async (request) => {
         assert.strictEqual(request.headers.get('x-amz-meta-last-event-time'), '2023-08-18-06-52-57');
-        assert.deepStrictEqual(JSON.parse(await request.text()), updates);
+        assert.deepStrictEqual(JSON.parse(await request.text()), [...existing, ...updates]);
         return [201];
       });
 
     writer = await Journal.createWriter('org', 'site', console).init();
-    let key = await writer.append([]);
-    assert.strictEqual(key, null);
-    key = await writer.append(updates);
-    assert.notStrictEqual(key, null);
+
+    let result = await writer.append([]);
+    assert.strictEqual(result, null);
+
+    result = await writer.append(updates);
+    assert.deepStrictEqual(result, {
+      fileIndex: 0,
+      entryIndex: 1,
+      key: 'org/site/2023-09-14-14-14-23-3ADD0B52867FF57D',
+    });
   });
 
   it('Simulate pristine environment', async () => {
@@ -97,7 +117,13 @@ describe('Journal writer tests', () => {
       .reply(201);
 
     writer = await Journal.createWriter('org', 'site', console).init();
-    await writer.append(updates);
+
+    const result = await writer.append(updates);
+    assert.deepStrictEqual(result, {
+      fileIndex: 0,
+      entryIndex: 0,
+      key: `org/site/${lastLog}`,
+    });
   });
 
   it('Simulate environment where last log has no .gz extension', async () => {
@@ -126,7 +152,13 @@ describe('Journal writer tests', () => {
       .reply(201);
 
     writer = await Journal.createWriter('org', 'site', console).init();
-    await writer.append(updates);
+
+    const result = await writer.append(updates);
+    assert.deepStrictEqual(result, {
+      fileIndex: 1,
+      entryIndex: 0,
+      key: `org/site/${lastLog}`,
+    });
   });
 
   it('Simulate environment where last log is too large', async () => {
@@ -159,7 +191,13 @@ describe('Journal writer tests', () => {
     writer = await Journal.createWriter('org', null, console, {
       maxObjectSize: 100,
     }).init();
-    await writer.append(updates);
+
+    const result = await writer.append(updates);
+    assert.deepStrictEqual(result, {
+      fileIndex: 1,
+      entryIndex: 0,
+      key: `org/.all/${lastLog}`,
+    });
   });
 
   it('Allows overriding bucket name', async () => {
@@ -184,6 +222,12 @@ describe('Journal writer tests', () => {
       });
 
     writer = await Journal.createWriter('org', 'site', console, { bucketName: 'custom-bucket' }).init();
-    await writer.append(updates);
+
+    const result = await writer.append(updates);
+    assert.deepStrictEqual(result, {
+      fileIndex: 0,
+      entryIndex: 0,
+      key: 'org/site/2023-09-14-14-14-23-3ADD0B52867FF57D',
+    });
   });
 });
