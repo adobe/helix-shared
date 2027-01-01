@@ -175,6 +175,8 @@ describe('Bucket', () => {
     it('passes etag in the put options when set', async () => {
       await bucket.put('/foo', 'hello', 'text/plain', {}, false, '"abc"');
       assert.strictEqual(backend.objects.get('foo').etag, '"abc"');
+      await bucket.put('/foo', 'hello', 'text/plain', {}, false, '*');
+      assert.strictEqual(backend.objects.get('foo').etag, '*');
       await bucket.put('/bar', 'hello', 'text/plain', {}, false);
       assert.strictEqual(backend.objects.get('bar').etag, undefined);
     });

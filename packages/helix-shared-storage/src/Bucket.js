@@ -249,7 +249,9 @@ export class Bucket {
    * @param {Record<string, string>} [meta] metadata to store with the object. Defaults to `{}`.
    * @param {boolean} [compress] whether to gzip the body and set `contentEncoding: 'gzip'`.
    *  Defaults to `true`.
-   * @param {string} [etag] if set, the put only succeeds if the existing object's etag matches
+   * @param {object} [opts] conditional put options
+   * @param {string} [opts.etag] if set, the put only succeeds if the existing object's etag
+   *  matches. A value of `*` only succeeds if there is no object yet.
    * @returns {Promise<CommonObjectMeta>}
    */
   async put(path, body, contentType = 'application/octet-stream', meta = {}, compress = true, etag = undefined) {
