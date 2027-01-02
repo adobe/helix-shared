@@ -1,3 +1,13 @@
+# [@adobe/helix-shared-journal-v3.0.0](https://github.com/adobe/helix-shared/compare/%40adobe%2Fhelix-shared-journal-v2.0.4...%40adobe%2Fhelix-shared-journal-v3.0.0) (2027-01-02)
+
+### Features
+
+* return sequence from appending to journal ([#1366](https://github.com/adobe/helix-shared/issues/1366)) ([7820b76](https://github.com/adobe/helix-shared/commit/7820b766d0d68e36ccff5820782a59727c97fbe1))
+
+### BREAKING CHANGES
+
+* `Writer.append` returns more information
+
 # [@adobe/helix-shared-journal-v2.0.4](https://github.com/adobe/helix-shared/compare/%40adobe%2Fhelix-shared-journal-v2.0.3...%40adobe%2Fhelix-shared-journal-v2.0.4) (2026-12-14)
 
 ### Bug Fixes
