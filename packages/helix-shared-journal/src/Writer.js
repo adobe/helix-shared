@@ -124,7 +124,7 @@ export default class Writer {
   /**
    * Retrieves the last log object or creates one if necessary.
    *
-   * @returns {Promise<{key: string, contents: Array}>}
+   * @returns {Promise<{fileIndex: string, key: string, contents: Array}>}
    */
   async #getOrCreateLogObject() {
     const { prefix, s3 } = this;
@@ -137,12 +137,7 @@ export default class Writer {
       const key = `${prefix}/${logFiles[logFiles.length - 1]}`;
       const contents = await this.#fetchLogFile(key);
       if (contents) {
-        return {
-          fileIndex: logFiles.length - 1,
-          entryIndex: contents.length,
-          key,
-          contents,
-        };
+        return { fileIndex: logFiles.length - 1, key, contents };
       }
     }
 
@@ -156,7 +151,6 @@ export default class Writer {
     }));
     return {
       fileIndex: logFiles.length - 1,
-      entryIndex: 0,
       key: `${prefix}/${logFiles[logFiles.length - 1]}`,
       contents: [],
     };
@@ -190,17 +184,17 @@ export default class Writer {
    */
   async append(updates) {
     const lastEventTime = updates.at(-1)?.timestamp;
-    if (lastEventTime !== undefined) {
-      const {
-        fileIndex, entryIndex, key, contents,
-      } = await this.#getOrCreateLogObject();
-      contents.push(...updates);
-      await this.#storeLogFile(key, contents, {
-        [META_LAST_EVENT]: DateFormat.format(new Date(lastEventTime)),
-      });
-      return { fileIndex, entryIndex, key };
+    if (lastEventTime === undefined) {
+      return null;
     }
-    return null;
+    const { fileIndex, key, contents } = await this.#getOrCreateLogObject();
+    const entryIndex = contents.length;
+
+    contents.push(...updates);
+    await this.#storeLogFile(key, contents, {
+      [META_LAST_EVENT]: DateFormat.format(new Date(lastEventTime)),
+    });
+    return { fileIndex, entryIndex, key };
   }
 
   close() {
