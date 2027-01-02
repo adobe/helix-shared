@@ -1,3 +1,9 @@
+# [@adobe/helix-shared-journal-v3.0.1](https://github.com/adobe/helix-shared/compare/%40adobe%2Fhelix-shared-journal-v3.0.0...%40adobe%2Fhelix-shared-journal-v3.0.1) (2027-01-02)
+
+### Bug Fixes
+
+* simplify ([d1f2866](https://github.com/adobe/helix-shared/commit/d1f286609a38c5f1b6ef9d800c677cf45ab896f6))
+
 # [@adobe/helix-shared-journal-v3.0.0](https://github.com/adobe/helix-shared/compare/%40adobe%2Fhelix-shared-journal-v2.0.4...%40adobe%2Fhelix-shared-journal-v3.0.0) (2027-01-02)
 
 ### Features
