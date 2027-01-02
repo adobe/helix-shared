@@ -216,6 +216,19 @@ const BODY = `
 </html>`;
 
 describe('Index Resource Tests', () => {
+  it('resets match() between elements after an empty match', () => {
+    const properties = [{
+      name: 'fruit',
+      select: 'p',
+      values: 'match(innerHTML(el), "(.*?)<br><br>.*|(.*)")',
+    }];
+    const fruits = (body) => indexResource('/test', { body }, { properties }, console).fruit;
+
+    assert.deepEqual(fruits('<p>Apple</p><p>Banana</p>'), ['Apple', 'Banana']);
+    assert.deepEqual(fruits('<p>Banana</p><p>Apple</p>'), ['Banana', 'Apple']);
+    assert.deepEqual(fruits('<p></p><p>Apple</p>'), ['Apple']);
+  });
+
   it('indexing a resource', async () => {
     const config = await new IndexConfig().withSource(INDEX).init();
     const headers = new Headers({ 'last-modified': 'Mon, 22 Feb 2021 15:28:00 GMT' });
